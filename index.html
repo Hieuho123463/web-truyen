@@ -20,6 +20,7 @@
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: "Segoe UI", Arial, sans-serif; }
+    html { scroll-behavior: smooth; }
     body { background: var(--bg); color: var(--text); line-height: 1.6; }
 
     header {
@@ -54,10 +55,7 @@
       border: none; border-radius: 10px; padding: 9px 14px; font-size: 14px;
       font-weight: 600; cursor: pointer; transition: 0.15s ease;
     }
-    .btn-primary {
-      background: var(--accent);
-      color: #ffffff;
-    }
+    .btn-primary { background: var(--accent); color: #ffffff; }
     .btn-primary:hover { background: var(--accent-bright); }
     .btn-soft { background: var(--surface-soft); color: var(--text); border: 1px solid var(--border); }
     .btn-soft:hover { border-color: var(--accent-bright); color: #ffffff; }
@@ -74,7 +72,7 @@
                   radial-gradient(circle at bottom right, rgba(37, 99, 235, 0.12), transparent 50%),
                   var(--surface);
       border: 1px solid var(--border); border-radius: 22px; padding: 24px;
-      display: grid; grid-template-columns: 1.15fr 1.25fr; gap: 24px; align-items: center;
+      display: grid; grid-template-columns: 1.05fr 1.35fr; gap: 24px; align-items: center;
       margin-bottom: 24px;
     }
     .banner h1 { font-size: 28px; line-height: 1.25; margin-bottom: 10px; color: #ffffff; }
@@ -88,15 +86,103 @@
     .banner-art-wrap {
       position: relative; border-radius: 16px; overflow: hidden;
       border: 1px solid var(--border); background: var(--surface-soft);
-      aspect-ratio: 16 / 10; min-height: 220px;
+      aspect-ratio: 16 / 10; min-height: 240px;
     }
-    .banner-art-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+    .layer-stage {
+      position: absolute; inset: 0; overflow: hidden;
+    }
+    .layer-item {
+      position: absolute; inset: -6%;
+      width: 112%; height: 112%;
+      object-fit: cover;
+      pointer-events: none;
+      will-change: transform;
+    }
+
+    /* Nhịp chu kỳ 24s: dừng nghỉ dài -> nhích nhẹ -> dừng nghỉ -> chuyển động sâu hơn -> về chỗ cũ */
+    .layer-bg {
+      z-index: 1;
+      animation: layerBgCycle 24s ease-in-out infinite;
+    }
+    .layer-mid {
+      z-index: 2;
+      animation: layerMidCycle 24s ease-in-out infinite;
+    }
+    .layer-fg {
+      z-index: 3;
+      animation: layerFgCycle 24s ease-in-out infinite;
+    }
+    .single-art-img {
+      z-index: 1;
+      animation: singleImgCycle 24s ease-in-out infinite;
+    }
+
+    @keyframes layerBgCycle {
+      0%, 24% { transform: translate(0px, 0px) scale(1); }
+      31% { transform: translate(-5px, -2px) scale(1.01); }
+      38%, 66% { transform: translate(0px, 0px) scale(1); }
+      78% { transform: translate(-14px, -6px) scale(1.03); }
+      90% { transform: translate(6px, 3px) scale(1.01); }
+      100% { transform: translate(0px, 0px) scale(1); }
+    }
+
+    @keyframes layerMidCycle {
+      0%, 24% { transform: translate(0px, 0px) scale(1); }
+      31% { transform: translate(6px, -3px) scale(1.01); }
+      38%, 66% { transform: translate(0px, 0px) scale(1); }
+      78% { transform: translate(10px, -8px) scale(1.025); }
+      90% { transform: translate(-5px, 4px) scale(1.01); }
+      100% { transform: translate(0px, 0px) scale(1); }
+    }
+
+    @keyframes layerFgCycle {
+      0%, 24% { transform: translate(0px, 0px) rotate(0deg); }
+      31% { transform: translate(4px, -6px) rotate(0.6deg); }
+      38%, 66% { transform: translate(0px, 0px) rotate(0deg); }
+      78% { transform: translate(16px, -13px) rotate(1.4deg); }
+      90% { transform: translate(-6px, 5px) rotate(-0.7deg); }
+      100% { transform: translate(0px, 0px) rotate(0deg); }
+    }
+
+    @keyframes singleImgCycle {
+      0%, 24% { transform: translate(0px, 0px) scale(1); }
+      31% { transform: translate(-4px, -3px) scale(1.012); }
+      38%, 66% { transform: translate(0px, 0px) scale(1); }
+      78% { transform: translate(10px, -6px) scale(1.035); }
+      90% { transform: translate(-5px, 3px) scale(1.012); }
+      100% { transform: translate(0px, 0px) scale(1); }
+    }
+
+    .banner-top-bar {
+      position: absolute; top: 12px; right: 12px; z-index: 5;
+      display: flex; flex-wrap: wrap; gap: 6px; align-items: center;
+      background: rgba(9, 12, 16, 0.72);
+      backdrop-filter: blur(8px);
+      padding: 6px 8px;
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.25);
+    }
+    .banner-chip {
+      background: transparent;
+      color: #f8fafc;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .banner-chip:hover {
+      background: var(--accent);
+      color: #ffffff;
+    }
+
     .banner-art-caption {
-      position: absolute; left: 0; right: 0; bottom: 0;
+      position: absolute; left: 0; right: 0; bottom: 0; z-index: 4;
       padding: 12px 14px;
       background: linear-gradient(to top, rgba(9, 12, 16, 0.94), rgba(9, 12, 16, 0));
       font-size: 12px; color: #f8fafc;
       display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      pointer-events: none;
     }
 
     .donate-strip {
@@ -195,20 +281,25 @@
         <p id="bannerDesc">Khám phá các đầu truyện đã đăng, đọc chương mới nhất và ủng hộ tác giả nếu thấy hay.</p>
         <div style="display:flex; gap:10px; flex-wrap:wrap;">
           <button class="btn-primary admin-only" id="bannerUploadBtn">Đăng truyện mới</button>
-          <button class="btn-soft admin-only" id="btnToggleSettings">Sửa Banner, Ảnh & QR</button>
+          <button class="btn-soft admin-only" id="btnToggleSettings">Sửa Banner, Layer & QR</button>
         </div>
       </div>
 
-      <div class="banner-art-wrap">
-        <img id="bannerImage" src="" alt="Ảnh minh họa Banner" />
+      <div class="banner-art-wrap" id="bannerArtBox">
+        <div class="banner-top-bar" id="bannerTopBar">
+          <button type="button" class="banner-chip" id="chipGenres">Thể loại</button>
+          <button type="button" class="banner-chip" id="chipLibrary">Truyện</button>
+          <button type="button" class="banner-chip" id="chipDonate">Ủng hộ</button>
+        </div>
+        <div class="layer-stage" id="layerStage"></div>
         <div class="banner-art-caption">
-          <span id="bannerCaption">Ảnh minh họa góc trưng bày</span>
+          <span id="bannerCaption">Phòng trưng bày có chuyển động tầng ngắt quãng</span>
           <span>16:10</span>
         </div>
       </div>
     </section>
 
-    <section class="donate-strip">
+    <section class="donate-strip" id="donateSection">
       <div class="donate-left">
         <div class="qr-preview" id="qrBox">Chưa gắn ảnh QR</div>
         <div>
@@ -276,7 +367,7 @@
 
     <section class="panel admin-block admin-only" id="settingsPanel">
       <div class="section-head">
-        <h2>Tùy chỉnh tên web, Banner, Ảnh minh họa, QR & Mã PIN</h2>
+        <h2>Tùy chỉnh tên web, Banner, Các Layer ảnh, QR & Mã PIN</h2>
         <button class="btn-soft" id="closeSettingsBtn">Đóng</button>
       </div>
       <div class="form-grid">
@@ -297,15 +388,22 @@
           <input type="text" id="cfgBannerDesc" />
         </div>
         <div>
-          <label>Ảnh minh họa Banner (chọn file ảnh từ máy)</label>
-          <input type="file" id="cfgBannerFile" accept="image/*" />
+          <label>Layer 1 — Ảnh nền xa (file hoặc link)</label>
+          <input type="file" id="cfgLayerBgFile" accept="image/*" />
+          <input type="text" id="cfgLayerBgUrl" style="margin-top:8px;" placeholder="Link ảnh nền (https://... hoặc ./images/bg.png)" />
         </div>
         <div>
-          <label>Hoặc dán link ảnh minh họa Banner (https://...)</label>
-          <input type="text" id="cfgBannerUrl" placeholder="https://..." />
+          <label>Layer 2 — Ảnh cảnh giữa / mây / bối cảnh (file hoặc link)</label>
+          <input type="file" id="cfgLayerMidFile" accept="image/*" />
+          <input type="text" id="cfgLayerMidUrl" style="margin-top:8px;" placeholder="Link ảnh lớp giữa (https://... hoặc ./images/mid.png)" />
+        </div>
+        <div class="full">
+          <label>Layer 3 — Ảnh nhân vật / chi tiết nổi phía trước (file hoặc link)</label>
+          <input type="file" id="cfgLayerFgFile" accept="image/*" />
+          <input type="text" id="cfgLayerFgUrl" style="margin-top:8px;" placeholder="Link ảnh nhân vật / chi tiết trước (https://... hoặc ./images/fg.png)" />
         </div>
         <div>
-          <label>Chú thích nhỏ trên ảnh Banner</label>
+          <label>Chú thích nhỏ dưới khung Banner</label>
           <input type="text" id="cfgBannerCaption" />
         </div>
         <div>
@@ -325,8 +423,9 @@
           <input type="file" id="cfgQrFile" accept="image/*" />
           <input type="text" id="cfgQrUrl" style="margin-top:8px;" placeholder="Hoặc dán link ảnh mã QR (https://...)" />
         </div>
-        <div class="full">
+        <div class="full" style="display:flex; gap:10px; flex-wrap:wrap;">
           <button type="button" class="btn-primary" id="saveSettingsBtn">Lưu cài đặt</button>
+          <button type="button" class="btn-soft" id="clearLayersBtn">Dùng cảnh mặc định</button>
         </div>
       </div>
     </section>
@@ -362,21 +461,17 @@
   </footer>
 
   <script>
-    const STORAGE_KEY = "tiem_truyen_stories_v4";
-    const CONFIG_KEY = "tiem_truyen_config_v4";
+    const STORAGE_KEY = "tiem_truyen_stories_v6";
+    const CONFIG_KEY = "tiem_truyen_config_v6";
     const ADMIN_SESSION_KEY = "tiem_truyen_admin_unlocked";
 
-    const fallbackBannerSvg = "data:image/svg+xml;utf8," + encodeURIComponent(`
+    const defaultSceneSvg = "data:image/svg+xml;utf8," + encodeURIComponent(`
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500">
         <defs>
           <linearGradient id="sky" x1="0" y1="0" x2="1" y2="1">
             <stop offset="0%" stop-color="#090c10"/>
             <stop offset="55%" stop-color="#172554"/>
             <stop offset="100%" stop-color="#1e3a8a"/>
-          </linearGradient>
-          <linearGradient id="hill1" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="#0f172a"/>
-            <stop offset="100%" stop-color="#090c10"/>
           </linearGradient>
         </defs>
         <rect width="800" height="500" fill="url(#sky)"/>
@@ -385,13 +480,6 @@
         <circle cx="150" cy="95" r="3" fill="#ffffff" opacity="0.85"/>
         <circle cx="275" cy="68" r="2" fill="#ffffff" opacity="0.65"/>
         <circle cx="430" cy="112" r="2.5" fill="#93c5fd" opacity="0.75"/>
-        <path d="M0 330 Q 210 250 430 335 T 800 310 L 800 500 L 0 500 Z" fill="#111827" opacity="0.8"/>
-        <path d="M0 370 Q 260 310 520 380 T 800 355 L 800 500 L 0 500 Z" fill="url(#hill1)"/>
-        <rect x="135" y="255" width="90" height="125" rx="8" fill="#090c10" opacity="0.92"/>
-        <polygon points="122,258 180,215 238,258" fill="#1d4ed8"/>
-        <rect x="166" y="292" width="28" height="32" rx="4" fill="#60a5fa" opacity="0.9"/>
-        <rect x="570" y="275" width="16" height="105" rx="4" fill="#090c10"/>
-        <ellipse cx="578" cy="272" rx="34" ry="12" fill="#3b82f6" opacity="0.85"/>
       </svg>
     `);
 
@@ -400,8 +488,10 @@
       logo: "T",
       bannerTitle: "Góc trưng bày truyện & chương mới",
       bannerDesc: "Khám phá các đầu truyện đã đăng, đọc chương mới nhất và ủng hộ tác giả nếu thấy hay.",
-      bannerImg: fallbackBannerSvg,
-      bannerCaption: "Ảnh minh họa góc trưng bày",
+      layerBg: defaultSceneSvg,
+      layerMid: "",
+      layerFg: "",
+      bannerCaption: "Phòng trưng bày có chuyển động tầng ngắt quãng",
       donateTitle: "Ủng hộ tác giả",
       donateNote: "Quét mã QR để mời ly nước",
       bankInfo: "STK / Momo: Chưa cập nhật",
@@ -476,13 +566,42 @@
       });
     }
 
+    function renderLayers() {
+      const stage = document.getElementById("layerStage");
+      stage.innerHTML = "";
+
+      const layers = [
+        { src: config.layerBg, cls: "layer-bg", alt: "Layer nền" },
+        { src: config.layerMid, cls: "layer-mid", alt: "Layer giữa" },
+        { src: config.layerFg, cls: "layer-fg", alt: "Layer trước" }
+      ].filter((item) => Boolean(item.src));
+
+      if (!layers.length) {
+        const fallback = document.createElement("img");
+        fallback.src = defaultSceneSvg;
+        fallback.alt = "Ảnh minh họa";
+        fallback.className = "layer-item single-art-img";
+        stage.appendChild(fallback);
+        return;
+      }
+
+      const isSingle = layers.length === 1;
+      layers.forEach((item) => {
+        const img = document.createElement("img");
+        img.src = item.src;
+        img.alt = item.alt;
+        img.className = isSingle ? "layer-item single-art-img" : `layer-item ${item.cls}`;
+        stage.appendChild(img);
+      });
+    }
+
     function renderConfig() {
       document.title = config.siteName;
       document.getElementById("logoText").textContent = (config.logo || "T").toUpperCase();
       document.getElementById("siteNameText").textContent = config.siteName;
       document.getElementById("bannerTitle").textContent = config.bannerTitle;
       document.getElementById("bannerDesc").textContent = config.bannerDesc;
-      document.getElementById("bannerImage").src = config.bannerImg || fallbackBannerSvg;
+      renderLayers();
       document.getElementById("bannerCaption").textContent = config.bannerCaption || "";
       document.getElementById("donateTitle").textContent = config.donateTitle;
       document.getElementById("donateNote").textContent = config.donateNote;
@@ -500,7 +619,9 @@
       document.getElementById("cfgLogo").value = config.logo;
       document.getElementById("cfgBannerTitle").value = config.bannerTitle;
       document.getElementById("cfgBannerDesc").value = config.bannerDesc;
-      document.getElementById("cfgBannerUrl").value = (config.bannerImg || "").startsWith("http") ? config.bannerImg : "";
+      document.getElementById("cfgLayerBgUrl").value = (config.layerBg || "").startsWith("data:image/svg") ? "" : (config.layerBg || "");
+      document.getElementById("cfgLayerMidUrl").value = config.layerMid || "";
+      document.getElementById("cfgLayerFgUrl").value = config.layerFg || "";
       document.getElementById("cfgBannerCaption").value = config.bannerCaption || "";
       document.getElementById("cfgPin").value = config.adminPin || "1234";
       document.getElementById("cfgDonateTitle").value = config.donateTitle;
@@ -682,6 +803,14 @@
       alert("Đã lưu truyện thành công!");
     });
 
+    async function resolveLayerInput(fileInputId, urlInputId, currentVal) {
+      const file = document.getElementById(fileInputId).files[0];
+      if (file) return await fileToDataUrl(file);
+      const urlVal = document.getElementById(urlInputId).value.trim();
+      if (urlVal) return urlVal;
+      return currentVal;
+    }
+
     document.getElementById("saveSettingsBtn").addEventListener("click", async () => {
       if (!isAdminUnlocked()) return;
       config.siteName = document.getElementById("cfgSiteName").value.trim() || defaultConfig.siteName;
@@ -693,13 +822,9 @@
       config.donateTitle = document.getElementById("cfgDonateTitle").value.trim() || defaultConfig.donateTitle;
       config.bankInfo = document.getElementById("cfgBankInfo").value.trim() || defaultConfig.bankInfo;
 
-      const bannerUrl = document.getElementById("cfgBannerUrl").value.trim();
-      const bannerFile = document.getElementById("cfgBannerFile").files[0];
-      if (bannerFile) {
-        config.bannerImg = await fileToDataUrl(bannerFile);
-      } else if (bannerUrl) {
-        config.bannerImg = bannerUrl;
-      }
+      config.layerBg = await resolveLayerInput("cfgLayerBgFile", "cfgLayerBgUrl", config.layerBg);
+      config.layerMid = await resolveLayerInput("cfgLayerMidFile", "cfgLayerMidUrl", config.layerMid);
+      config.layerFg = await resolveLayerInput("cfgLayerFgFile", "cfgLayerFgUrl", config.layerFg);
 
       const qrUrl = document.getElementById("cfgQrUrl").value.trim();
       const qrFile = document.getElementById("cfgQrFile").files[0];
@@ -713,6 +838,16 @@
       renderConfig();
       showPanel(null);
       alert("Đã cập nhật cài đặt!");
+    });
+
+    document.getElementById("clearLayersBtn").addEventListener("click", () => {
+      if (!isAdminUnlocked()) return;
+      config.layerBg = defaultSceneSvg;
+      config.layerMid = "";
+      config.layerFg = "";
+      saveData();
+      renderConfig();
+      alert("Đã khôi phục cảnh layer mặc định!");
     });
 
     document.getElementById("deleteStoryBtn").addEventListener("click", () => {
@@ -744,6 +879,18 @@
       renderGenres();
       renderStories();
     });
+
+    document.getElementById("chipGenres").onclick = () => {
+      showPanel(null);
+      document.getElementById("genreBar").scrollIntoView({ behavior: "smooth", block: "center" });
+    };
+    document.getElementById("chipLibrary").onclick = () => {
+      showPanel(null);
+      document.getElementById("librarySection").scrollIntoView({ behavior: "smooth", block: "start" });
+    };
+    document.getElementById("chipDonate").onclick = () => {
+      document.getElementById("donateSection").scrollIntoView({ behavior: "smooth", block: "center" });
+    };
 
     document.getElementById("btnToggleUpload").onclick = () => showPanel("uploadPanel");
     document.getElementById("bannerUploadBtn").onclick = () => showPanel("uploadPanel");
