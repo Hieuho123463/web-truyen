@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nexus Archive - Secured Access</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body { 
+            background-color: #030712; 
+            color: #e2e8f0; 
+            font-family: 'Courier New', Courier, monospace; /* Font kiểu dòng lệnh tương lai */
+        }
+        /* Hiệu ứng phát sáng Cyberpunk Cyan */
+        .cyber-border { 
+            border: 1px solid rgba(0, 243, 255, 0.4); 
+            box-shadow: 0 0 15px rgba(0, 243, 255, 0.1);
+        }
+        .cyber-btn { 
+            background: linear-gradient(90deg, #00f3ff, #0066ff); 
+            color: #030712;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            box-shadow: 0 0 15px rgba(0, 243, 255, 0.4);
+        }
+        .cyber-btn:hover {
+            opacity: 0.9;
+            box-shadow: 0 0 25px rgba(0, 243, 255, 0.8);
+        }
+        /* Điểm nhấn đỏ điện tử cho khung Donate */
+        .donate-card {
+            background: rgba(10, 15, 30, 0.9);
+            border: 1px solid rgba(255, 45, 85, 0.5);
+            box-shadow: 0 0 20px rgba(255, 45, 85, 0.15);
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between">
+
+    <!-- Header phong cách hệ thống không gian -->
+    <header class="p-4 border-b border-cyan-900/50 flex items-center justify-between bg-black/40 backdrop-blur-md">
+        <div class="flex items-center space-x-2">
+            <div class="w-8 h-8 rounded cyber-border flex items-center justify-center text-cyan-400 font-bold">
+                <i class="fa-solid fa-terminal text-sm"></i>
+            </div>
+            <span class="font-bold tracking-wider text-cyan-400">NEXUS_ARCHIVE</span>
+        </div>
+        <span class="text-[10px] text-cyan-400 bg-cyan-950 px-3 py-1 rounded border border-cyan-800 tracking-widest uppercase">SYS.SECURE_v2.6</span>
+    </header>
+
+    <!-- KHU VỰC 1: MÀN HÌNH NHẬP MẬT KHẨU (CYBERPUNK LOCK) -->
+    <main id="lock-screen" class="flex-1 flex flex-col items-center justify-center p-6 text-center">
+        <div class="w-16 h-16 rounded cyber-border flex items-center justify-center text-cyan-400 text-2xl mb-4 bg-cyan-950/30">
+            <i class="fa-solid fa-microchip"></i>
+        </div>
+        <h1 class="text-xl font-bold mb-2 tracking-widest text-cyan-300">TRUY CẬP BỊ HẠN CHẾ</h1>
+        <p class="text-xs text-gray-400 max-w-xs mb-6">Nhập mã định danh (Password) được cấp để giải mã dữ liệu hệ thống.</p>
+        
+        <!-- Ô nhập mật khẩu -->
+        <div class="w-full max-w-xs space-y-3">
+            <input id="password-input" type="password" placeholder="ENTER_PASSWORD..." class="w-full px-4 py-3 bg-black/80 cyber-border rounded text-sm text-center tracking-widest text-cyan-300 focus:outline-none focus:border-cyan-400">
+            <button onclick="checkPassword()" class="w-full py-3 rounded cyber-btn text-xs">Xác Nhận Giải Mã</button>
+            <p id="error-msg" class="text-xs text-red-500 hidden tracking-wider">[!] LỖI: MÃ ĐỊNH DANH KHÔNG HỢP LỆ.</p>
+        </div>
+    </main>
+
+    <!-- KHU VỰC 2: MÀN HÌNH NỘI DUNG CHÍNH (Sau khi vượt qua bảo mật) -->
+    <main id="content-screen" class="hidden flex-1 max-w-2xl mx-auto w-full p-4">
+        <div class="mb-6 text-center border-b border-cyan-900/40 pb-4">
+            <h1 class="text-xl font-bold text-cyan-400 tracking-wide">CƠ SỞ DỮ LIỆU ĐÃ GIẢI MÃ</h1>
+            <p class="text-[11px] text-gray-400 mt-1">Trạng thái: Kết nối an toàn với máy chủ cá nhân.</p>
+        </div>
+
+        <!-- Danh sách mục dữ liệu/truyện -->
+        <div id="comic-list" class="space-y-3 mb-8">
+            <div onclick="loadChapter('chap1')" class="cyber-border bg-black/60 p-4 rounded cursor-pointer hover:border-cyan-400 transition flex items-center justify-between">
+                <div>
+                    <h3 class="font-bold text-sm text-cyan-200">Sector 01: Khởi Nguyên Tương Lai</h3>
+                    <p class="text-[10px] text-gray-400">Dung lượng: 12 trang | Định dạng: HD</p>
+                </div>
+                <i class="fa-solid fa-chevron-right text-cyan-500 text-sm"></i>
+            </div>
+            
+            <div onclick="loadChapter('chap2')" class="cyber-border bg-black/60 p-4 rounded cursor-pointer hover:border-cyan-400 transition flex items-center justify-between">
+                <div>
+                    <h3 class="font-bold text-sm text-cyan-200">Sector 02: Cuộc Đụng Độ Vùng Ngoài</h3>
+                    <p class="text-[10px] text-gray-400">Dung lượng: 15 trang | Định dạng: HD</p>
+                </div>
+                <i class="fa-solid fa-chevron-right text-cyan-500 text-sm"></i>
+            </div>
+        </div>
+
+        <!-- KHUNG ĐỌC TRUYỆN (Ẩn ban đầu) -->
+        <div id="reader-container" class="hidden">
+            <button onclick="backToList()" class="mb-4 text-xs bg-cyan-950 border border-cyan-800 px-3 py-1.5 rounded text-cyan-300 hover:bg-cyan-900">
+                <i class="fa-solid fa-arrow-left mr-1"></i> Quay lại danh sách sector
+            </button>
+            <div id="comic-pages" class="space-y-2 mb-8">
+                <!-- Ảnh trang truyện sẽ hiển thị ở đây -->
+            </div>
+        </div>
+
+        <!-- KHUNG MÃ QR DONATE (Tông màu Đỏ điện tử - Crimson nổi bật trên nền xanh đen) -->
+        <div class="donate-card rounded-xl p-6 text-center my-8">
+            <div class="inline-block px-3 py-1 rounded bg-red-500/20 text-red-400 text-[11px] font-bold tracking-wider mb-3 border border-red-500/30">
+                ⚡ HỆ THỐNG DUY TRÌ MÁY CHỦ (DONATE)
+            </div>
+            <h3 class="text-base font-bold mb-1 text-white">Nâng cấp băng thông & hạ tầng</h3>
+            <p class="text-xs text-gray-400 mb-4 max-w-sm mx-auto">Nếu nền tảng hữu ích với bạn, hãy tiếp thêm năng lượng để hệ thống hoạt động ổn định 24/7.</p>
+            
+            <!-- Ảnh Mã QR (Thay link ảnh QR thực tế của bạn vào thuộc tính src) -->
+            <div class="bg-white p-3 rounded inline-block mb-3 shadow-[0_0_15px_rgba(255,255,255,0.2)]">
+                <img src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=Thay_Ma_QR_Ngan_Hang_Cua_Ban_Vao_Day" alt="QR Donate" class="w-36 h-36 object-contain">
+            </div>
+            
+            <div class="text-[11px] text-gray-300 space-y-1">
+                <p class="font-semibold text-red-400">Ngân hàng: MB Bank / MoMo</p>
+                <p>Số tài khoản: <span class="text-cyan-400 font-mono">0123456789</span> - NGUYEN VAN A</p>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="p-4 text-center text-[10px] text-gray-600 border-t border-cyan-950 tracking-widest">
+        SECURE_PROTOCOL // NO_COPYRIGHT_INFRINGEMENT
+    </footer>
+
+    <!-- LOGIC XỬ LÝ MẬT KHẨU VÀ HIỂN THỊ -->
+    <script>
+        // Mật khẩu truy cập web của bạn (có thể đổi tùy ý)
+        const MAT_KHAU_TRANG_WEB = "9999";
+
+        // Kho chứa ảnh các chương
+        const duLieuTruyen = {
+            "chap1": [
+                "https://via.placeholder.com/600x900/050b14/00f3ff?text=Sector+01+-+Page+1",
+                "https://via.placeholder.com/600x900/050b14/00f3ff?text=Sector+01+-+Page+2"
+            ],
+            "chap2": [
+                "https://via.placeholder.com/600x900/050b14/ff2d55?text=Sector+02+-+Page+1",
+                "https://via.placeholder.com/600x900/050b14/ff2d55?text=Sector+02+-+Page+2"
+            ]
+        };
+
+        function checkPassword() {
+            const inputVal = document.getElementById('password-input').value;
+            const errorMsg = document.getElementById('error-msg');
+
+            if (inputVal === MAT_KHAU_TRANG_WEB) {
+                document.getElementById('lock-screen').classList.add('hidden');
+                document.getElementById('content-screen').classList.remove('hidden');
+            } else {
+                errorMsg.classList.remove('hidden');
+            }
+        }
+
+        function loadChapter(chapKey) {
+            document.getElementById('comic-list').classList.add('hidden');
+            const reader = document.getElementById('reader-container');
+            reader.classList.remove('hidden');
+
+            const container = document.getElementById('comic-pages');
+            container.innerHTML = "";
+            
+            duLieuTruyen[chapKey].forEach(linkAnh => {
+                const img = document.createElement('img');
+                img.src = linkAnh;
+                img.className = "w-full rounded cyber-border";
+                container.appendChild(img);
+            });
+        }
+
+        function backToList() {
+            document.getElementById('reader-container').classList.add('hidden');
+            document.getElementById('comic-list').classList.remove('hidden');
+        }
+    </script>
+</body>
+</html>
+
+như này
