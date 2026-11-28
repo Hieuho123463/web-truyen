@@ -1,183 +1,591 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Nexus Archive - Secured Access</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <style>
-        body { 
-            background-color: #030712; 
-            color: #e2e8f0; 
-            font-family: 'Courier New', Courier, monospace; /* Font kiểu dòng lệnh tương lai */
-        }
-        /* Hiệu ứng phát sáng Cyberpunk Cyan */
-        .cyber-border { 
-            border: 1px solid rgba(0, 243, 255, 0.4); 
-            box-shadow: 0 0 15px rgba(0, 243, 255, 0.1);
-        }
-        .cyber-btn { 
-            background: linear-gradient(90deg, #00f3ff, #0066ff); 
-            color: #030712;
-            font-weight: bold;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-            box-shadow: 0 0 15px rgba(0, 243, 255, 0.4);
-        }
-        .cyber-btn:hover {
-            opacity: 0.9;
-            box-shadow: 0 0 25px rgba(0, 243, 255, 0.8);
-        }
-        /* Điểm nhấn đỏ điện tử cho khung Donate */
-        .donate-card {
-            background: rgba(10, 15, 30, 0.9);
-            border: 1px solid rgba(255, 45, 85, 0.5);
-            box-shadow: 0 0 20px rgba(255, 45, 85, 0.15);
-        }
-    </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tiệm Truyện Nhỏ — Góc Đọc & Đăng Truyện</title>
+  <style>
+    :root {
+      --bg: #fdf8f3;
+      --surface: #ffffff;
+      --surface-soft: #fff3e6;
+      --text: #2c241e;
+      --muted: #6e5f54;
+      --accent: #e06d53;
+      --accent-dark: #c4543b;
+      --border: #ecdccf;
+      --tag-bg: #fce9df;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: "Segoe UI", Arial, sans-serif; }
+    body { background: var(--bg); color: var(--text); line-height: 1.6; }
+
+    header {
+      position: sticky; top: 0; z-index: 20;
+      background: rgba(253, 248, 243, 0.94); backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav {
+      max-width: 1120px; margin: 0 auto; padding: 14px 20px;
+      display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 20px; color: var(--text); }
+    .logo-box {
+      width: 40px; height: 40px; border-radius: 12px;
+      background: linear-gradient(135deg, #f28b66, #e06d53);
+      color: #fff; display: grid; place-items: center; font-weight: 800; font-size: 18px;
+    }
+    .nav-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+
+    input, select, textarea {
+      width: 100%; padding: 10px 12px; border: 1px solid var(--border);
+      border-radius: 10px; background: var(--surface); color: var(--text); font-size: 14px;
+    }
+    .search-box { width: 220px; padding: 8px 12px; }
+
+    button {
+      border: none; border-radius: 10px; padding: 9px 14px; font-size: 14px;
+      font-weight: 600; cursor: pointer; transition: 0.15s ease;
+    }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-primary:hover { background: var(--accent-dark); }
+    .btn-soft { background: var(--surface-soft); color: var(--text); border: 1px solid var(--border); }
+    .btn-soft:hover { background: var(--tag-bg); }
+    .btn-danger { background: #fee2e2; color: #991b1b; }
+
+    .container { max-width: 1120px; margin: 0 auto; padding: 24px 20px 60px; }
+
+    .banner {
+      background: linear-gradient(120deg, #ffe8d6 0%, #fff6ec 55%, #fde2d9 100%);
+      border: 1px solid var(--border); border-radius: 20px; padding: 28px;
+      display: grid; grid-template-columns: 1.5fr 1fr; gap: 24px; align-items: center;
+      margin-bottom: 28px;
+    }
+    .banner h1 { font-size: 28px; margin-bottom: 10px; }
+    .banner p { color: var(--muted); margin-bottom: 16px; }
+    .banner-badge {
+      display: inline-block; background: #fff; color: var(--accent-dark);
+      padding: 4px 12px; border-radius: 999px; font-size: 12px; font-weight: 700; margin-bottom: 10px;
+      border: 1px solid var(--border);
+    }
+    .donate-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
+      padding: 16px; text-align: center;
+    }
+    .donate-card h3 { font-size: 16px; margin-bottom: 4px; }
+    .donate-card p { font-size: 12px; color: var(--muted); margin-bottom: 10px; }
+    .qr-preview {
+      width: 150px; height: 150px; margin: 0 auto 10px; border-radius: 12px;
+      border: 1px dashed var(--border); display: grid; place-items: center; overflow: hidden;
+      background: #fafafa; font-size: 12px; color: var(--muted); padding: 8px;
+    }
+    .qr-preview img { width: 100%; height: 100%; object-fit: cover; }
+
+    .section-head { display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+    .genres { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
+    .genre-pill {
+      padding: 6px 14px; border-radius: 999px; background: var(--surface);
+      border: 1px solid var(--border); font-size: 13px; cursor: pointer;
+    }
+    .genre-pill.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 18px; }
+    .card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
+      overflow: hidden; display: flex; flex-direction: column;
+    }
+    .cover {
+      width: 100%; height: 250px; object-fit: cover; background: #f3e8df;
+      display: grid; place-items: center; color: var(--muted); font-size: 13px; text-align: center; padding: 10px;
+    }
+    .card-body { padding: 14px; flex: 1; display: flex; flex-direction: column; justify-content: space-between; gap: 10px; }
+    .tag { display: inline-block; background: var(--tag-bg); color: var(--accent-dark); font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; }
+    .card-title { font-size: 16px; font-weight: 700; margin-top: 6px; }
+    .card-meta { font-size: 12px; color: var(--muted); }
+
+    .panel {
+      display: none; background: var(--surface); border: 1px solid var(--border);
+      border-radius: 18px; padding: 22px; margin-bottom: 24px;
+    }
+    .panel.active { display: block; }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 14px; }
+    .full { grid-column: 1 / -1; }
+    label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; }
+
+    .reader-pages { display: flex; flex-direction: column; gap: 12px; margin-top: 16px; align-items: center; }
+    .reader-pages img { max-width: 100%; border-radius: 10px; }
+    .chapter-text {
+      width: 100%; max-width: 780px; background: var(--surface-soft); padding: 20px;
+      border-radius: 14px; white-space: pre-line; font-size: 16px;
+    }
+
+    @media (max-width: 768px) {
+      .banner { grid-template-columns: 1fr; }
+      .form-grid { grid-template-columns: 1fr; }
+      .search-box { width: 100%; }
+    }
+  </style>
 </head>
-<body class="min-h-screen flex flex-col justify-between">
+<body>
+  <header>
+    <div class="nav">
+      <div class="brand">
+        <div class="logo-box" id="logoText">T</div>
+        <span id="siteNameText">Tiệm Truyện Nhỏ</span>
+      </div>
+      <div class="nav-actions">
+        <input type="text" id="searchInput" class="search-box" placeholder="Tìm tên truyện, tác giả..." />
+        <button class="btn-soft" id="btnHome">Thư viện</button>
+        <button class="btn-primary" id="btnToggleUpload">+ Đăng truyện</button>
+        <button class="btn-soft" id="btnExportJson">Xuất JSON</button>
+      </div>
+    </div>
+  </header>
 
-    <!-- Header phong cách hệ thống không gian -->
-    <header class="p-4 border-b border-cyan-900/50 flex items-center justify-between bg-black/40 backdrop-blur-md">
-        <div class="flex items-center space-x-2">
-            <div class="w-8 h-8 rounded cyber-border flex items-center justify-center text-cyan-400 font-bold">
-                <i class="fa-solid fa-terminal text-sm"></i>
-            </div>
-            <span class="font-bold tracking-wider text-cyan-400">NEXUS_ARCHIVE</span>
+  <div class="container">
+    <section class="banner">
+      <div>
+        <span class="banner-badge">GÓC TRUYỆN CÁ NHÂN</span>
+        <h1 id="bannerTitle">Đọc truyện & tự đăng chương mới ngay trên trình duyệt</h1>
+        <p id="bannerDesc">Có khu đăng truyện riêng cho bạn, lưu ngay trên trình duyệt và xuất file JSON bất cứ lúc nào để đưa lên GitHub.</p>
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+          <button class="btn-primary" id="bannerUploadBtn">Đăng truyện mới</button>
+          <button class="btn-soft" id="btnToggleSettings">Sửa Banner & QR Donate</button>
         </div>
-        <span class="text-[10px] text-cyan-400 bg-cyan-950 px-3 py-1 rounded border border-cyan-800 tracking-widest uppercase">SYS.SECURE_v2.6</span>
-    </header>
+      </div>
 
-    <!-- KHU VỰC 1: MÀN HÌNH NHẬP MẬT KHẨU (CYBERPUNK LOCK) -->
-    <main id="lock-screen" class="flex-1 flex flex-col items-center justify-center p-6 text-center">
-        <div class="w-16 h-16 rounded cyber-border flex items-center justify-center text-cyan-400 text-2xl mb-4 bg-cyan-950/30">
-            <i class="fa-solid fa-microchip"></i>
+      <div class="donate-card">
+        <h3 id="donateTitle">Ủng hộ tác giả</h3>
+        <p id="donateNote">Quét mã QR để mời ly nước</p>
+        <div class="qr-preview" id="qrBox">Chưa gắn ảnh QR</div>
+        <div style="font-size:12px; color:var(--muted);" id="bankInfo">STK / Momo: Chưa cập nhật</div>
+      </div>
+    </section>
+
+    <!-- KHU ĐĂNG TRUYỆN RIÊNG CỦA BẠN -->
+    <section class="panel" id="uploadPanel">
+      <div class="section-head">
+        <h2>Khu đăng truyện riêng</h2>
+        <button class="btn-soft" id="closeUploadBtn">Đóng</button>
+      </div>
+      <form id="uploadForm">
+        <div class="form-grid">
+          <div>
+            <label>Tên truyện *</label>
+            <input type="text" id="storyTitle" required placeholder="Ví dụ: Nhật ký tiệm sách đêm" />
+          </div>
+          <div>
+            <label>Tác giả / Nhóm dịch</label>
+            <input type="text" id="storyAuthor" placeholder="Ví dụ: Hieuho" />
+          </div>
+          <div>
+            <label>Thể loại</label>
+            <select id="storyGenre">
+              <option value="Manga">Manga</option>
+              <option value="Manhwa">Manhwa</option>
+              <option value="Light Novel">Light Novel</option>
+              <option value="Đời thường">Đời thường</option>
+              <option value="Kỳ ảo">Kỳ ảo</option>
+            </select>
+          </div>
+          <div>
+            <label>Ảnh bìa (chọn file ảnh hoặc dán link ảnh)</label>
+            <input type="file" id="coverFile" accept="image/*" />
+            <input type="text" id="coverUrl" style="margin-top:8px;" placeholder="Hoặc dán link ảnh bìa (https://...)" />
+          </div>
+          <div class="full">
+            <label>Mô tả ngắn</label>
+            <textarea id="storyDesc" rows="2" placeholder="Tóm tắt nội dung truyện..."></textarea>
+          </div>
+          <div>
+            <label>Số / Tên chương *</label>
+            <input type="text" id="chapterName" required placeholder="Ví dụ: Chương 1 — Mở cửa tiệm" />
+          </div>
+          <div>
+            <label>Ảnh trang truyện (chọn nhiều ảnh nếu làm truyện tranh)</label>
+            <input type="file" id="chapterImages" accept="image/*" multiple />
+          </div>
+          <div class="full">
+            <label>Nội dung chữ (nếu đăng truyện chữ / ghi chú chương)</label>
+            <textarea id="chapterText" rows="5" placeholder="Dán nội dung chương truyện vào đây..."></textarea>
+          </div>
+          <div class="full" style="display:flex; gap:10px;">
+            <button type="submit" class="btn-primary">Lưu & Đăng lên web</button>
+            <button type="button" class="btn-soft" id="btnResetSample">Khôi phục dữ liệu mẫu</button>
+          </div>
         </div>
-        <h1 class="text-xl font-bold mb-2 tracking-widest text-cyan-300">TRUY CẬP BỊ HẠN CHẾ</h1>
-        <p class="text-xs text-gray-400 max-w-xs mb-6">Nhập mã định danh (Password) được cấp để giải mã dữ liệu hệ thống.</p>
-        
-        <!-- Ô nhập mật khẩu -->
-        <div class="w-full max-w-xs space-y-3">
-            <input id="password-input" type="password" placeholder="ENTER_PASSWORD..." class="w-full px-4 py-3 bg-black/80 cyber-border rounded text-sm text-center tracking-widest text-cyan-300 focus:outline-none focus:border-cyan-400">
-            <button onclick="checkPassword()" class="w-full py-3 rounded cyber-btn text-xs">Xác Nhận Giải Mã</button>
-            <p id="error-msg" class="text-xs text-red-500 hidden tracking-wider">[!] LỖI: MÃ ĐỊNH DANH KHÔNG HỢP LỆ.</p>
+      </form>
+    </section>
+
+    <!-- KHU SỬA BANNER & QR DONATE -->
+    <section class="panel" id="settingsPanel">
+      <div class="section-head">
+        <h2>Tùy chỉnh tên web, Banner & mã QR Donate</h2>
+        <button class="btn-soft" id="closeSettingsBtn">Đóng</button>
+      </div>
+      <div class="form-grid">
+        <div>
+          <label>Tên trang web</label>
+          <input type="text" id="cfgSiteName" />
         </div>
-    </main>
-
-    <!-- KHU VỰC 2: MÀN HÌNH NỘI DUNG CHÍNH (Sau khi vượt qua bảo mật) -->
-    <main id="content-screen" class="hidden flex-1 max-w-2xl mx-auto w-full p-4">
-        <div class="mb-6 text-center border-b border-cyan-900/40 pb-4">
-            <h1 class="text-xl font-bold text-cyan-400 tracking-wide">CƠ SỞ DỮ LIỆU ĐÃ GIẢI MÃ</h1>
-            <p class="text-[11px] text-gray-400 mt-1">Trạng thái: Kết nối an toàn với máy chủ cá nhân.</p>
+        <div>
+          <label>Ký tự Logo (1–2 chữ)</label>
+          <input type="text" id="cfgLogo" maxlength="2" />
         </div>
-
-        <!-- Danh sách mục dữ liệu/truyện -->
-        <div id="comic-list" class="space-y-3 mb-8">
-            <div onclick="loadChapter('chap1')" class="cyber-border bg-black/60 p-4 rounded cursor-pointer hover:border-cyan-400 transition flex items-center justify-between">
-                <div>
-                    <h3 class="font-bold text-sm text-cyan-200">Sector 01: Khởi Nguyên Tương Lai</h3>
-                    <p class="text-[10px] text-gray-400">Dung lượng: 12 trang | Định dạng: HD</p>
-                </div>
-                <i class="fa-solid fa-chevron-right text-cyan-500 text-sm"></i>
-            </div>
-            
-            <div onclick="loadChapter('chap2')" class="cyber-border bg-black/60 p-4 rounded cursor-pointer hover:border-cyan-400 transition flex items-center justify-between">
-                <div>
-                    <h3 class="font-bold text-sm text-cyan-200">Sector 02: Cuộc Đụng Độ Vùng Ngoài</h3>
-                    <p class="text-[10px] text-gray-400">Dung lượng: 15 trang | Định dạng: HD</p>
-                </div>
-                <i class="fa-solid fa-chevron-right text-cyan-500 text-sm"></i>
-            </div>
+        <div>
+          <label>Tiêu đề Banner</label>
+          <input type="text" id="cfgBannerTitle" />
         </div>
-
-        <!-- KHUNG ĐỌC TRUYỆN (Ẩn ban đầu) -->
-        <div id="reader-container" class="hidden">
-            <button onclick="backToList()" class="mb-4 text-xs bg-cyan-950 border border-cyan-800 px-3 py-1.5 rounded text-cyan-300 hover:bg-cyan-900">
-                <i class="fa-solid fa-arrow-left mr-1"></i> Quay lại danh sách sector
-            </button>
-            <div id="comic-pages" class="space-y-2 mb-8">
-                <!-- Ảnh trang truyện sẽ hiển thị ở đây -->
-            </div>
+        <div>
+          <label>Mô tả Banner</label>
+          <input type="text" id="cfgBannerDesc" />
         </div>
-
-        <!-- KHUNG MÃ QR DONATE (Tông màu Đỏ điện tử - Crimson nổi bật trên nền xanh đen) -->
-        <div class="donate-card rounded-xl p-6 text-center my-8">
-            <div class="inline-block px-3 py-1 rounded bg-red-500/20 text-red-400 text-[11px] font-bold tracking-wider mb-3 border border-red-500/30">
-                ⚡ HỆ THỐNG DUY TRÌ MÁY CHỦ (DONATE)
-            </div>
-            <h3 class="text-base font-bold mb-1 text-white">Nâng cấp băng thông & hạ tầng</h3>
-            <p class="text-xs text-gray-400 mb-4 max-w-sm mx-auto">Nếu nền tảng hữu ích với bạn, hãy tiếp thêm năng lượng để hệ thống hoạt động ổn định 24/7.</p>
-            
-            <!-- Ảnh Mã QR (Thay link ảnh QR thực tế của bạn vào thuộc tính src) -->
-            <div class="bg-white p-3 rounded inline-block mb-3 shadow-[0_0_15px_rgba(255,255,255,0.2)]">
-                <img src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=Thay_Ma_QR_Ngan_Hang_Cua_Ban_Vao_Day" alt="QR Donate" class="w-36 h-36 object-contain">
-            </div>
-            
-            <div class="text-[11px] text-gray-300 space-y-1">
-                <p class="font-semibold text-red-400">Ngân hàng: MB Bank / MoMo</p>
-                <p>Số tài khoản: <span class="text-cyan-400 font-mono">0123456789</span> - NGUYEN VAN A</p>
-            </div>
+        <div>
+          <label>Tiêu đề khung Donate</label>
+          <input type="text" id="cfgDonateTitle" />
         </div>
-    </main>
+        <div>
+          <label>Thông tin tài khoản / Momo</label>
+          <input type="text" id="cfgBankInfo" />
+        </div>
+        <div class="full">
+          <label>Ảnh mã QR Donate (chọn file ảnh QR hoặc dán link ảnh)</label>
+          <input type="file" id="cfgQrFile" accept="image/*" />
+          <input type="text" id="cfgQrUrl" style="margin-top:8px;" placeholder="Hoặc dán link ảnh mã QR (https://...)" />
+        </div>
+        <div class="full">
+          <button type="button" class="btn-primary" id="saveSettingsBtn">Lưu cài đặt</button>
+        </div>
+      </div>
+    </section>
 
-    <!-- Footer -->
-    <footer class="p-4 text-center text-[10px] text-gray-600 border-t border-cyan-950 tracking-widest">
-        SECURE_PROTOCOL // NO_COPYRIGHT_INFRINGEMENT
-    </footer>
+    <!-- KHU ĐỌC TRUYỆN -->
+    <section class="panel" id="readerPanel">
+      <div class="section-head">
+        <div>
+          <h2 id="readerStoryTitle"></h2>
+          <p id="readerChapterMeta" style="font-size:13px; color:var(--muted);"></p>
+        </div>
+        <div style="display:flex; gap:8px;">
+          <button class="btn-soft" id="backToLibraryBtn">← Về thư viện</button>
+          <button class="btn-danger" id="deleteStoryBtn">Xóa truyện</button>
+        </div>
+      </div>
+      <div id="chapterSwitcher" style="display:flex; gap:8px; flex-wrap:wrap; margin-top:10px;"></div>
+      <div class="reader-pages" id="readerContent"></div>
+    </section>
 
-    <!-- LOGIC XỬ LÝ MẬT KHẨU VÀ HIỂN THỊ -->
-    <script>
-        // Mật khẩu truy cập web của bạn (có thể đổi tùy ý)
-        const MAT_KHAU_TRANG_WEB = "9999";
+    <!-- THƯ VIỆN TRUYỆN -->
+    <section id="librarySection">
+      <div class="section-head">
+        <h2>Thư viện truyện</h2>
+        <span id="storyCount" style="font-size:13px; color:var(--muted);"></span>
+      </div>
+      <div class="genres" id="genreBar"></div>
+      <div class="grid" id="storyGrid"></div>
+    </section>
+  </div>
 
-        // Kho chứa ảnh các chương
-        const duLieuTruyen = {
-            "chap1": [
-                "https://via.placeholder.com/600x900/050b14/00f3ff?text=Sector+01+-+Page+1",
-                "https://via.placeholder.com/600x900/050b14/00f3ff?text=Sector+01+-+Page+2"
-            ],
-            "chap2": [
-                "https://via.placeholder.com/600x900/050b14/ff2d55?text=Sector+02+-+Page+1",
-                "https://via.placeholder.com/600x900/050b14/ff2d55?text=Sector+02+-+Page+2"
-            ]
+  <script>
+    const STORAGE_KEY = "tiem_truyen_stories_v1";
+    const CONFIG_KEY = "tiem_truyen_config_v1";
+
+    const defaultConfig = {
+      siteName: "Tiệm Truyện Nhỏ",
+      logo: "T",
+      bannerTitle: "Đọc truyện & tự đăng chương mới ngay trên trình duyệt",
+      bannerDesc: "Có khu đăng truyện riêng cho bạn, lưu ngay trên trình duyệt và xuất file JSON bất cứ lúc nào để đưa lên GitHub.",
+      donateTitle: "Ủng hộ tác giả",
+      donateNote: "Quét mã QR để mời ly nước",
+      bankInfo: "STK / Momo: Chưa cập nhật",
+      qrSrc: ""
+    };
+
+    const defaultStories = [
+      {
+        id: "sample-1",
+        title: "Chuyến Tàu Mùa Thu",
+        author: "Hieuho",
+        genre: "Đời thường",
+        cover: "",
+        desc: "Những mẩu chuyện nhỏ trên chuyến tàu ven biển vào buổi chiều muộn.",
+        chapters: [
+          {
+            name: "Chương 1: Ghế số 12",
+            text: "Gió biển thổi qua ô cửa kính làm lật nhẹ vài trang sách.\n\nĐây là truyện mẫu để bạn kiểm tra trình đọc. Bạn có thể bấm '+ Đăng truyện' ở góc trên để thêm truyện của riêng mình.",
+            images: []
+          }
+        ]
+      }
+    ];
+
+    let config = loadJson(CONFIG_KEY, defaultConfig);
+    let stories = loadJson(STORAGE_KEY, defaultStories);
+    let activeGenre = "Tất cả";
+    let currentStoryId = null;
+
+    function loadJson(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? { ...fallback, ...JSON.parse(raw) } : structuredClone(fallback);
+      } catch {
+        return structuredClone(fallback);
+      }
+    }
+
+    function saveData() {
+      try {
+        localStorage.setItem(CONFIG_KEY, JSON.stringify(config));
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(stories));
+      } catch {
+        alert("Dung lượng bộ nhớ trình duyệt đang đầy (thường do ảnh tải lên quá lớn). Hãy dùng link ảnh hoặc xuất JSON và xóa bớt truyện cũ.");
+      }
+    }
+
+    function fileToDataUrl(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function renderConfig() {
+      document.title = config.siteName;
+      document.getElementById("logoText").textContent = (config.logo || "T").toUpperCase();
+      document.getElementById("siteNameText").textContent = config.siteName;
+      document.getElementById("bannerTitle").textContent = config.bannerTitle;
+      document.getElementById("bannerDesc").textContent = config.bannerDesc;
+      document.getElementById("donateTitle").textContent = config.donateTitle;
+      document.getElementById("donateNote").textContent = config.donateNote;
+      document.getElementById("bankInfo").textContent = config.bankInfo;
+
+      const qrBox = document.getElementById("qrBox");
+      if (config.qrSrc) {
+        qrBox.innerHTML = `<img src="${config.qrSrc}" alt="Mã QR Donate" />`;
+      } else {
+        qrBox.textContent = "Chưa gắn ảnh QR";
+      }
+
+      document.getElementById("cfgSiteName").value = config.siteName;
+      document.getElementById("cfgLogo").value = config.logo;
+      document.getElementById("cfgBannerTitle").value = config.bannerTitle;
+      document.getElementById("cfgBannerDesc").value = config.bannerDesc;
+      document.getElementById("cfgDonateTitle").value = config.donateTitle;
+      document.getElementById("cfgBankInfo").value = config.bankInfo;
+      document.getElementById("cfgQrUrl").value = config.qrSrc.startsWith("http") ? config.qrSrc : "";
+    }
+
+    function renderGenres() {
+      const genres = ["Tất cả", ...new Set(stories.map((s) => s.genre).filter(Boolean))];
+      const bar = document.getElementById("genreBar");
+      bar.innerHTML = "";
+      genres.forEach((g) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "genre-pill" + (activeGenre === g ? " active" : "");
+        btn.textContent = g;
+        btn.onclick = () => {
+          activeGenre = g;
+          renderGenres();
+          renderStories();
         };
+        bar.appendChild(btn);
+      });
+    }
 
-        function checkPassword() {
-            const inputVal = document.getElementById('password-input').value;
-            const errorMsg = document.getElementById('error-msg');
+    function renderStories() {
+      const q = document.getElementById("searchInput").value.trim().toLowerCase();
+      const filtered = stories.filter((s) => {
+        const matchGenre = activeGenre === "Tất cả" || s.genre === activeGenre;
+        const matchText = !q || s.title.toLowerCase().includes(q) || (s.author || "").toLowerCase().includes(q);
+        return matchGenre && matchText;
+      });
 
-            if (inputVal === MAT_KHAU_TRANG_WEB) {
-                document.getElementById('lock-screen').classList.add('hidden');
-                document.getElementById('content-screen').classList.remove('hidden');
-            } else {
-                errorMsg.classList.remove('hidden');
-            }
-        }
+      document.getElementById("storyCount").textContent = `${filtered.length} truyện`;
+      const grid = document.getElementById("storyGrid");
+      grid.innerHTML = "";
 
-        function loadChapter(chapKey) {
-            document.getElementById('comic-list').classList.add('hidden');
-            const reader = document.getElementById('reader-container');
-            reader.classList.remove('hidden');
+      if (!filtered.length) {
+        grid.innerHTML = `<p style="color:var(--muted);">Chưa có truyện phù hợp. Hãy bấm <b>+ Đăng truyện</b> để thêm truyện mới.</p>`;
+        return;
+      }
 
-            const container = document.getElementById('comic-pages');
-            container.innerHTML = "";
-            
-            duLieuTruyen[chapKey].forEach(linkAnh => {
-                const img = document.createElement('img');
-                img.src = linkAnh;
-                img.className = "w-full rounded cyber-border";
-                container.appendChild(img);
-            });
-        }
+      filtered.forEach((story) => {
+        const card = document.createElement("div");
+        card.className = "card";
+        const coverHtml = story.cover
+          ? `<img class="cover" src="${story.cover}" alt="${story.title}" />`
+          : `<div class="cover">Bìa truyện<br/>${story.title}</div>`;
 
-        function backToList() {
-            document.getElementById('reader-container').classList.add('hidden');
-            document.getElementById('comic-list').classList.remove('hidden');
-        }
-    </script>
+        card.innerHTML = `
+          ${coverHtml}
+          <div class="card-body">
+            <div>
+              <span class="tag">${story.genre || "Truyện"}</span>
+              <div class="card-title">${story.title}</div>
+              <div class="card-meta">${story.author || "Tác giả ẩn danh"} · ${story.chapters.length} chương</div>
+            </div>
+            <button class="btn-soft" data-id="${story.id}">Đọc truyện</button>
+          </div>
+        `;
+        card.querySelector("button").onclick = () => openReader(story.id, 0);
+        grid.appendChild(card);
+      });
+    }
+
+    function showPanel(panelId) {
+      ["uploadPanel", "settingsPanel", "readerPanel"].forEach((id) => {
+        document.getElementById(id).classList.toggle("active", id === panelId);
+      });
+      document.getElementById("librarySection").style.display = panelId === "readerPanel" ? "none" : "block";
+    }
+
+    function openReader(storyId, chapterIndex) {
+      const story = stories.find((s) => s.id === storyId);
+      if (!story) return;
+      currentStoryId = story.id;
+      const chap = story.chapters[chapterIndex] || story.chapters[0];
+
+      document.getElementById("readerStoryTitle").textContent = story.title;
+      document.getElementById("readerChapterMeta").textContent = `${story.author || "Tác giả ẩn danh"} · ${chap ? chap.name : "Chưa có chương"}`;
+
+      const switcher = document.getElementById("chapterSwitcher");
+      switcher.innerHTML = "";
+      story.chapters.forEach((c, idx) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "btn-soft" + (idx === chapterIndex ? " btn-primary" : "");
+        b.textContent = c.name;
+        b.onclick = () => openReader(story.id, idx);
+        switcher.appendChild(b);
+      });
+
+      const content = document.getElementById("readerContent");
+      content.innerHTML = "";
+      if (chap && chap.images && chap.images.length) {
+        chap.images.forEach((src) => {
+          const img = document.createElement("img");
+          img.src = src;
+          content.appendChild(img);
+        });
+      }
+      if (chap && chap.text) {
+        const div = document.createElement("div");
+        div.className = "chapter-text";
+        div.textContent = chap.text;
+        content.appendChild(div);
+      }
+
+      showPanel("readerPanel");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    document.getElementById("uploadForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const title = document.getElementById("storyTitle").value.trim();
+      const author = document.getElementById("storyAuthor").value.trim();
+      const genre = document.getElementById("storyGenre").value;
+      const desc = document.getElementById("storyDesc").value.trim();
+      const chapterName = document.getElementById("chapterName").value.trim();
+      const chapterText = document.getElementById("chapterText").value.trim();
+
+      let cover = document.getElementById("coverUrl").value.trim();
+      const coverFile = document.getElementById("coverFile").files[0];
+      if (coverFile) cover = await fileToDataUrl(coverFile);
+
+      const imgFiles = Array.from(document.getElementById("chapterImages").files || []);
+      const images = await Promise.all(imgFiles.map(fileToDataUrl));
+
+      const existing = stories.find((s) => s.title.toLowerCase() === title.toLowerCase());
+      const newChapter = { name: chapterName, text: chapterText, images };
+
+      if (existing) {
+        existing.chapters.push(newChapter);
+        if (cover) existing.cover = cover;
+      } else {
+        stories.unshift({
+          id: "story-" + Date.now(),
+          title,
+          author,
+          genre,
+          cover,
+          desc,
+          chapters: [newChapter]
+        });
+      }
+
+      saveData();
+      renderGenres();
+      renderStories();
+      e.target.reset();
+      showPanel(null);
+      alert("Đã lưu truyện thành công!");
+    });
+
+    document.getElementById("saveSettingsBtn").addEventListener("click", async () => {
+      config.siteName = document.getElementById("cfgSiteName").value.trim() || defaultConfig.siteName;
+      config.logo = document.getElementById("cfgLogo").value.trim() || defaultConfig.logo;
+      config.bannerTitle = document.getElementById("cfgBannerTitle").value.trim() || defaultConfig.bannerTitle;
+      config.bannerDesc = document.getElementById("cfgBannerDesc").value.trim() || defaultConfig.bannerDesc;
+      config.donateTitle = document.getElementById("cfgDonateTitle").value.trim() || defaultConfig.donateTitle;
+      config.bankInfo = document.getElementById("cfgBankInfo").value.trim() || defaultConfig.bankInfo;
+
+      const qrUrl = document.getElementById("cfgQrUrl").value.trim();
+      const qrFile = document.getElementById("cfgQrFile").files[0];
+      if (qrFile) {
+        config.qrSrc = await fileToDataUrl(qrFile);
+      } else if (qrUrl) {
+        config.qrSrc = qrUrl;
+      }
+
+      saveData();
+      renderConfig();
+      showPanel(null);
+      alert("Đã cập nhật giao diện và mã QR!");
+    });
+
+    document.getElementById("deleteStoryBtn").addEventListener("click", () => {
+      if (!currentStoryId) return;
+      if (!confirm("Bạn chắc chắn muốn xóa truyện này?")) return;
+      stories = stories.filter((s) => s.id !== currentStoryId);
+      currentStoryId = null;
+      saveData();
+      renderGenres();
+      renderStories();
+      showPanel(null);
+    });
+
+    document.getElementById("btnExportJson").addEventListener("click", () => {
+      const blob = new Blob([JSON.stringify({ config, stories }, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "du-lieu-truyen.json";
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    document.getElementById("btnResetSample").addEventListener("click", () => {
+      stories = structuredClone(defaultStories);
+      saveData();
+      renderGenres();
+      renderStories();
+    });
+
+    document.getElementById("btnToggleUpload").onclick = () => showPanel("uploadPanel");
+    document.getElementById("bannerUploadBtn").onclick = () => showPanel("uploadPanel");
+    document.getElementById("closeUploadBtn").onclick = () => showPanel(null);
+    document.getElementById("btnToggleSettings").onclick = () => showPanel("settingsPanel");
+    document.getElementById("closeSettingsBtn").onclick = () => showPanel(null);
+    document.getElementById("backToLibraryBtn").onclick = () => showPanel(null);
+    document.getElementById("btnHome").onclick = () => showPanel(null);
+    document.getElementById("searchInput").addEventListener("input", renderStories);
+
+    renderConfig();
+    renderGenres();
+    renderStories();
+  </script>
 </body>
 </html>
-
-như này
