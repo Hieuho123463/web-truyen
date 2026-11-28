@@ -13,7 +13,6 @@
       --muted: #94a3b8;
       --accent: #7c3aed;
       --accent-2: #ec4899;
-      --accent-dark: #6d28d9;
       --border: #263047;
       --tag-bg: rgba(124, 58, 237, 0.18);
       --tag-text: #c4b5fd;
@@ -24,11 +23,11 @@
 
     header {
       position: sticky; top: 0; z-index: 20;
-      background: rgba(11, 14, 20, 0.9); backdrop-filter: blur(10px);
+      background: rgba(11, 14, 20, 0.92); backdrop-filter: blur(10px);
       border-bottom: 1px solid var(--border);
     }
     .nav {
-      max-width: 1120px; margin: 0 auto; padding: 14px 20px;
+      max-width: 1140px; margin: 0 auto; padding: 14px 20px;
       display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between;
     }
     .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 20px; color: var(--text); }
@@ -59,33 +58,51 @@
     .btn-soft:hover { border-color: #475569; }
     .btn-danger { background: rgba(239, 68, 68, 0.18); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.35); }
 
-    .container { max-width: 1120px; margin: 0 auto; padding: 24px 20px 60px; }
+    .container { max-width: 1140px; margin: 0 auto; padding: 24px 20px 60px; }
 
     .banner {
-      background: radial-gradient(circle at top left, rgba(124, 58, 237, 0.28), transparent 55%),
-                  radial-gradient(circle at bottom right, rgba(236, 72, 153, 0.2), transparent 50%),
+      background: radial-gradient(circle at top left, rgba(124, 58, 237, 0.24), transparent 55%),
+                  radial-gradient(circle at bottom right, rgba(236, 72, 153, 0.16), transparent 50%),
                   var(--surface);
-      border: 1px solid var(--border); border-radius: 20px; padding: 28px;
-      display: grid; grid-template-columns: 1.5fr 1fr; gap: 24px; align-items: center;
-      margin-bottom: 28px;
+      border: 1px solid var(--border); border-radius: 22px; padding: 24px;
+      display: grid; grid-template-columns: 1.15fr 1.25fr; gap: 24px; align-items: center;
+      margin-bottom: 24px;
     }
-    .banner h1 { font-size: 28px; margin-bottom: 10px; }
+    .banner h1 { font-size: 28px; line-height: 1.25; margin-bottom: 10px; }
     .banner p { color: var(--muted); margin-bottom: 16px; }
     .banner-badge {
       display: inline-block; background: var(--tag-bg); color: var(--tag-text);
       padding: 4px 12px; border-radius: 999px; font-size: 12px; font-weight: 700; margin-bottom: 10px;
       border: 1px solid rgba(196, 181, 253, 0.25);
     }
-    .donate-card {
-      background: var(--surface-soft); border: 1px solid var(--border); border-radius: 16px;
-      padding: 16px; text-align: center;
+
+    .banner-art-wrap {
+      position: relative; border-radius: 16px; overflow: hidden;
+      border: 1px solid var(--border); background: var(--surface-soft);
+      aspect-ratio: 16 / 10; min-height: 220px;
     }
-    .donate-card h3 { font-size: 16px; margin-bottom: 4px; }
-    .donate-card p { font-size: 12px; color: var(--muted); margin-bottom: 10px; }
+    .banner-art-wrap img {
+      width: 100%; height: 100%; object-fit: cover; display: block;
+    }
+    .banner-art-caption {
+      position: absolute; left: 0; right: 0; bottom: 0;
+      padding: 12px 14px;
+      background: linear-gradient(to top, rgba(11, 14, 20, 0.92), rgba(11, 14, 20, 0));
+      font-size: 12px; color: #e2e8f0;
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    }
+
+    .donate-strip {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 18px;
+      padding: 16px 20px; margin-bottom: 28px;
+      display: flex; flex-wrap: wrap; gap: 18px; align-items: center; justify-content: space-between;
+    }
+    .donate-left { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
     .qr-preview {
-      width: 150px; height: 150px; margin: 0 auto 10px; border-radius: 12px;
+      width: 96px; height: 96px; border-radius: 12px;
       border: 1px dashed #334155; display: grid; place-items: center; overflow: hidden;
-      background: var(--bg); font-size: 12px; color: var(--muted); padding: 8px;
+      background: var(--bg); font-size: 11px; color: var(--muted); padding: 6px; text-align: center;
+      flex-shrink: 0;
     }
     .qr-preview img { width: 100%; height: 100%; object-fit: cover; }
 
@@ -127,7 +144,7 @@
       border-radius: 14px; white-space: pre-line; font-size: 16px; border: 1px solid var(--border);
     }
 
-    @media (max-width: 768px) {
+    @media (max-width: 820px) {
       .banner { grid-template-columns: 1fr; }
       .form-grid { grid-template-columns: 1fr; }
       .search-box { width: 100%; }
@@ -158,16 +175,29 @@
         <p id="bannerDesc">Có khu đăng truyện riêng cho bạn, lưu ngay trên trình duyệt và xuất file JSON bất cứ lúc nào để đưa lên GitHub.</p>
         <div style="display:flex; gap:10px; flex-wrap:wrap;">
           <button class="btn-primary" id="bannerUploadBtn">Đăng truyện mới</button>
-          <button class="btn-soft" id="btnToggleSettings">Sửa Banner & QR Donate</button>
+          <button class="btn-soft" id="btnToggleSettings">Sửa Banner, Ảnh & QR</button>
         </div>
       </div>
 
-      <div class="donate-card">
-        <h3 id="donateTitle">Ủng hộ tác giả</h3>
-        <p id="donateNote">Quét mã QR để mời ly nước</p>
-        <div class="qr-preview" id="qrBox">Chưa gắn ảnh QR</div>
-        <div style="font-size:12px; color:var(--muted);" id="bankInfo">STK / Momo: Chưa cập nhật</div>
+      <div class="banner-art-wrap">
+        <img id="bannerImage" src="" alt="Ảnh minh họa Banner" />
+        <div class="banner-art-caption">
+          <span id="bannerCaption">Ảnh minh họa góc đọc truyện</span>
+          <span>16:10</span>
+        </div>
       </div>
+    </section>
+
+    <section class="donate-strip">
+      <div class="donate-left">
+        <div class="qr-preview" id="qrBox">Chưa gắn ảnh QR</div>
+        <div>
+          <h3 id="donateTitle" style="font-size:16px; margin-bottom:2px;">Ủng hộ tác giả</h3>
+          <p id="donateNote" style="font-size:13px; color:var(--muted); margin-bottom:4px;">Quét mã QR để mời ly nước</p>
+          <div style="font-size:12px; color:#cbd5e1;" id="bankInfo">STK / Momo: Chưa cập nhật</div>
+        </div>
+      </div>
+      <button class="btn-soft" id="stripSettingsBtn">Gắn mã QR</button>
     </section>
 
     <section class="panel" id="uploadPanel">
@@ -226,7 +256,7 @@
 
     <section class="panel" id="settingsPanel">
       <div class="section-head">
-        <h2>Tùy chỉnh tên web, Banner & mã QR Donate</h2>
+        <h2>Tùy chỉnh tên web, Banner, Ảnh minh họa & QR Donate</h2>
         <button class="btn-soft" id="closeSettingsBtn">Đóng</button>
       </div>
       <div class="form-grid">
@@ -245,6 +275,18 @@
         <div>
           <label>Mô tả Banner</label>
           <input type="text" id="cfgBannerDesc" />
+        </div>
+        <div>
+          <label>Ảnh minh họa Banner (chọn file ảnh từ máy)</label>
+          <input type="file" id="cfgBannerFile" accept="image/*" />
+        </div>
+        <div>
+          <label>Hoặc dán link ảnh minh họa Banner (https://...)</label>
+          <input type="text" id="cfgBannerUrl" placeholder="https://..." />
+        </div>
+        <div class="full">
+          <label>Chú thích nhỏ trên ảnh Banner</label>
+          <input type="text" id="cfgBannerCaption" />
         </div>
         <div>
           <label>Tiêu đề khung Donate</label>
@@ -291,14 +333,47 @@
   </div>
 
   <script>
-    const STORAGE_KEY = "tiem_truyen_stories_v1";
-    const CONFIG_KEY = "tiem_truyen_config_v1";
+    const STORAGE_KEY = "tiem_truyen_stories_v2";
+    const CONFIG_KEY = "tiem_truyen_config_v2";
+
+    // SVG minh họa mặc định để banner luôn có hình đẹp ngay khi mở web
+    const fallbackBannerSvg = "data:image/svg+xml;utf8," + encodeURIComponent(`
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500">
+        <defs>
+          <linearGradient id="sky" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#1e1b4b"/>
+            <stop offset="55%" stop-color="#4c1d95"/>
+            <stop offset="100%" stop-color="#831843"/>
+          </linearGradient>
+          <linearGradient id="hill1" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#2e1065"/>
+            <stop offset="100%" stop-color="#0f172a"/>
+          </linearGradient>
+        </defs>
+        <rect width="800" height="500" fill="url(#sky)"/>
+        <circle cx="620" cy="135" r="58" fill="#fef08a" opacity="0.9"/>
+        <circle cx="620" cy="135" r="84" fill="#fde047" opacity="0.18"/>
+        <circle cx="150" cy="95" r="3" fill="#fff" opacity="0.8"/>
+        <circle cx="270" cy="70" r="2" fill="#fff" opacity="0.6"/>
+        <circle cx="430" cy="110" r="2.5" fill="#fff" opacity="0.7"/>
+        <circle cx="510" cy="65" r="2" fill="#fff" opacity="0.5"/>
+        <path d="M0 330 Q 210 250 430 335 T 800 310 L 800 500 L 0 500 Z" fill="#1e1b4b" opacity="0.75"/>
+        <path d="M0 370 Q 260 310 520 380 T 800 355 L 800 500 L 0 500 Z" fill="url(#hill1)"/>
+        <rect x="135" y="255" width="90" height="125" rx="8" fill="#090d16" opacity="0.88"/>
+        <polygon points="122,258 180,215 238,258" fill="#312e81"/>
+        <rect x="166" y="292" width="28" height="32" rx="4" fill="#f472b6" opacity="0.85"/>
+        <rect x="570" y="275" width="16" height="105" rx="4" fill="#090d16"/>
+        <ellipse cx="578" cy="272" rx="34" ry="12" fill="#a855f7" opacity="0.85"/>
+      </svg>
+    `);
 
     const defaultConfig = {
       siteName: "Tiệm Truyện Nhỏ",
       logo: "T",
       bannerTitle: "Đọc truyện & tự đăng chương mới ngay trên trình duyệt",
       bannerDesc: "Có khu đăng truyện riêng cho bạn, lưu ngay trên trình duyệt và xuất file JSON bất cứ lúc nào để đưa lên GitHub.",
+      bannerImg: fallbackBannerSvg,
+      bannerCaption: "Ảnh minh họa góc đọc truyện — có thể đổi trong phần Cài đặt",
       donateTitle: "Ủng hộ tác giả",
       donateNote: "Quét mã QR để mời ly nước",
       bankInfo: "STK / Momo: Chưa cập nhật",
@@ -361,6 +436,8 @@
       document.getElementById("siteNameText").textContent = config.siteName;
       document.getElementById("bannerTitle").textContent = config.bannerTitle;
       document.getElementById("bannerDesc").textContent = config.bannerDesc;
+      document.getElementById("bannerImage").src = config.bannerImg || fallbackBannerSvg;
+      document.getElementById("bannerCaption").textContent = config.bannerCaption || "";
       document.getElementById("donateTitle").textContent = config.donateTitle;
       document.getElementById("donateNote").textContent = config.donateNote;
       document.getElementById("bankInfo").textContent = config.bankInfo;
@@ -376,9 +453,11 @@
       document.getElementById("cfgLogo").value = config.logo;
       document.getElementById("cfgBannerTitle").value = config.bannerTitle;
       document.getElementById("cfgBannerDesc").value = config.bannerDesc;
+      document.getElementById("cfgBannerUrl").value = (config.bannerImg || "").startsWith("http") ? config.bannerImg : "";
+      document.getElementById("cfgBannerCaption").value = config.bannerCaption || "";
       document.getElementById("cfgDonateTitle").value = config.donateTitle;
       document.getElementById("cfgBankInfo").value = config.bankInfo;
-      document.getElementById("cfgQrUrl").value = config.qrSrc.startsWith("http") ? config.qrSrc : "";
+      document.getElementById("cfgQrUrl").value = (config.qrSrc || "").startsWith("http") ? config.qrSrc : "";
     }
 
     function renderGenres() {
@@ -533,8 +612,17 @@
       config.logo = document.getElementById("cfgLogo").value.trim() || defaultConfig.logo;
       config.bannerTitle = document.getElementById("cfgBannerTitle").value.trim() || defaultConfig.bannerTitle;
       config.bannerDesc = document.getElementById("cfgBannerDesc").value.trim() || defaultConfig.bannerDesc;
+      config.bannerCaption = document.getElementById("cfgBannerCaption").value.trim();
       config.donateTitle = document.getElementById("cfgDonateTitle").value.trim() || defaultConfig.donateTitle;
       config.bankInfo = document.getElementById("cfgBankInfo").value.trim() || defaultConfig.bankInfo;
+
+      const bannerUrl = document.getElementById("cfgBannerUrl").value.trim();
+      const bannerFile = document.getElementById("cfgBannerFile").files[0];
+      if (bannerFile) {
+        config.bannerImg = await fileToDataUrl(bannerFile);
+      } else if (bannerUrl) {
+        config.bannerImg = bannerUrl;
+      }
 
       const qrUrl = document.getElementById("cfgQrUrl").value.trim();
       const qrFile = document.getElementById("cfgQrFile").files[0];
@@ -547,7 +635,7 @@
       saveData();
       renderConfig();
       showPanel(null);
-      alert("Đã cập nhật giao diện và mã QR!");
+      alert("Đã cập nhật banner, ảnh minh họa và mã QR!");
     });
 
     document.getElementById("deleteStoryBtn").addEventListener("click", () => {
@@ -582,6 +670,7 @@
     document.getElementById("bannerUploadBtn").onclick = () => showPanel("uploadPanel");
     document.getElementById("closeUploadBtn").onclick = () => showPanel(null);
     document.getElementById("btnToggleSettings").onclick = () => showPanel("settingsPanel");
+    document.getElementById("stripSettingsBtn").onclick = () => showPanel("settingsPanel");
     document.getElementById("closeSettingsBtn").onclick = () => showPanel(null);
     document.getElementById("backToLibraryBtn").onclick = () => showPanel(null);
     document.getElementById("btnHome").onclick = () => showPanel(null);
