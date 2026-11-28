@@ -101,22 +101,10 @@
     }
 
     /* Nhịp chu kỳ 24s: dừng nghỉ dài -> nhích nhẹ -> dừng nghỉ -> chuyển động sâu hơn -> về chỗ cũ */
-    .layer-bg {
-      z-index: 1;
-      animation: layerBgCycle 24s ease-in-out infinite;
-    }
-    .layer-mid {
-      z-index: 2;
-      animation: layerMidCycle 24s ease-in-out infinite;
-    }
-    .layer-fg {
-      z-index: 3;
-      animation: layerFgCycle 24s ease-in-out infinite;
-    }
-    .single-art-img {
-      z-index: 1;
-      animation: singleImgCycle 24s ease-in-out infinite;
-    }
+    .layer-bg { z-index: 1; animation: layerBgCycle 24s ease-in-out infinite; }
+    .layer-mid { z-index: 2; animation: layerMidCycle 24s ease-in-out infinite; }
+    .layer-fg { z-index: 3; animation: layerFgCycle 24s ease-in-out infinite; }
+    .single-art-img { z-index: 1; animation: singleImgCycle 24s ease-in-out infinite; }
 
     @keyframes layerBgCycle {
       0%, 24% { transform: translate(0px, 0px) scale(1); }
@@ -126,7 +114,6 @@
       90% { transform: translate(6px, 3px) scale(1.01); }
       100% { transform: translate(0px, 0px) scale(1); }
     }
-
     @keyframes layerMidCycle {
       0%, 24% { transform: translate(0px, 0px) scale(1); }
       31% { transform: translate(6px, -3px) scale(1.01); }
@@ -135,7 +122,6 @@
       90% { transform: translate(-5px, 4px) scale(1.01); }
       100% { transform: translate(0px, 0px) scale(1); }
     }
-
     @keyframes layerFgCycle {
       0%, 24% { transform: translate(0px, 0px) rotate(0deg); }
       31% { transform: translate(4px, -6px) rotate(0.6deg); }
@@ -144,7 +130,6 @@
       90% { transform: translate(-6px, 5px) rotate(-0.7deg); }
       100% { transform: translate(0px, 0px) rotate(0deg); }
     }
-
     @keyframes singleImgCycle {
       0%, 24% { transform: translate(0px, 0px) scale(1); }
       31% { transform: translate(-4px, -3px) scale(1.012); }
@@ -461,8 +446,8 @@
   </footer>
 
   <script>
-    const STORAGE_KEY = "tiem_truyen_stories_v6";
-    const CONFIG_KEY = "tiem_truyen_config_v6";
+    const STORAGE_KEY = "tiem_truyen_stories_v5";
+    const CONFIG_KEY = "tiem_truyen_config_v5";
     const ADMIN_SESSION_KEY = "tiem_truyen_admin_unlocked";
 
     const defaultSceneSvg = "data:image/svg+xml;utf8," + encodeURIComponent(`
@@ -488,7 +473,8 @@
       logo: "T",
       bannerTitle: "Góc trưng bày truyện & chương mới",
       bannerDesc: "Khám phá các đầu truyện đã đăng, đọc chương mới nhất và ủng hộ tác giả nếu thấy hay.",
-      layerBg: defaultSceneSvg,
+      bannerImg: "",
+      layerBg: "",
       layerMid: "",
       layerFg: "",
       bannerCaption: "Phòng trưng bày có chuyển động tầng ngắt quãng",
@@ -570,8 +556,9 @@
       const stage = document.getElementById("layerStage");
       stage.innerHTML = "";
 
+      const bgSource = config.layerBg || config.bannerImg || "";
       const layers = [
-        { src: config.layerBg, cls: "layer-bg", alt: "Layer nền" },
+        { src: bgSource, cls: "layer-bg", alt: "Layer nền" },
         { src: config.layerMid, cls: "layer-mid", alt: "Layer giữa" },
         { src: config.layerFg, cls: "layer-fg", alt: "Layer trước" }
       ].filter((item) => Boolean(item.src));
@@ -842,9 +829,10 @@
 
     document.getElementById("clearLayersBtn").addEventListener("click", () => {
       if (!isAdminUnlocked()) return;
-      config.layerBg = defaultSceneSvg;
+      config.layerBg = "";
       config.layerMid = "";
       config.layerFg = "";
+      config.bannerImg = "";
       saveData();
       renderConfig();
       alert("Đã khôi phục cảnh layer mặc định!");
