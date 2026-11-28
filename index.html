@@ -67,7 +67,7 @@
 
     .container { max-width: 1140px; margin: 0 auto; padding: 24px 20px 60px; }
 
-    /* Banner full khung chuyển động tầng ngắt quãng */
+    /* Banner full khung chuyển động tầng ngắt quãng + lướt đổi banner */
     .banner {
       position: relative;
       overflow: hidden;
@@ -89,6 +89,25 @@
       z-index: 0;
       overflow: hidden;
       pointer-events: none;
+    }
+
+    .banner-slide {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      transform: translateX(6%) scale(1.02);
+      transition: transform 1.1s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.85s ease;
+      will-change: transform, opacity;
+    }
+    .banner-slide.is-active {
+      opacity: 1;
+      transform: translateX(0%) scale(1);
+      z-index: 1;
+    }
+    .banner-slide.is-leaving {
+      opacity: 0;
+      transform: translateX(-6%) scale(1.01);
+      z-index: 0;
     }
 
     .banner-scrim {
@@ -203,9 +222,48 @@
       font-size: 12px;
       color: #cbd5e1;
       display: flex;
+      flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
       gap: 12px;
+    }
+
+    .slide-dots {
+      display: inline-flex;
+      gap: 6px;
+      align-items: center;
+    }
+    .slide-dot {
+      padding: 0;
+      width: 22px;
+      height: 8px;
+      border-radius: 999px;
+      background: rgba(248, 250, 252, 0.28);
+      border: none;
+    }
+    .slide-dot.active {
+      width: 34px;
+      background: var(--accent-bright);
+    }
+
+    .slide-manager-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .slide-pill {
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      background: var(--surface-soft);
+      color: var(--muted);
+      border: 1px solid var(--border);
+    }
+    .slide-pill.active {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent-bright);
     }
 
     .donate-strip {
@@ -321,8 +379,11 @@
       </div>
 
       <div class="banner-footer-note">
-        <span id="bannerCaption">Banner full khung có chuyển động tầng ngắt quãng</span>
-        <span>FULL BANNER</span>
+        <span id="bannerCaption">Lâu lâu tự lướt banner & chuyển động tầng ngắt quãng</span>
+        <div style="display:flex; align-items:center; gap:10px;">
+          <div class="slide-dots" id="slideDots"></div>
+          <span id="slideCounter">1 / 1</span>
+        </div>
       </div>
     </section>
 
@@ -394,9 +455,19 @@
 
     <section class="panel admin-block admin-only" id="settingsPanel">
       <div class="section-head">
-        <h2>Tùy chỉnh tên web, Banner, Các Layer ảnh, QR & Mã PIN</h2>
+        <h2>Tùy chỉnh tên web, Các Banner trượt, Layer ảnh, QR & Mã PIN</h2>
         <button class="btn-soft" id="closeSettingsBtn">Đóng</button>
       </div>
+
+      <div class="full" style="margin-bottom:14px;">
+        <label>Danh sách Banner (chọn banner để sửa hoặc thêm banner mới)</label>
+        <div class="slide-manager-list" id="slideManagerList"></div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button type="button" class="btn-primary" id="addSlideBtn">+ Thêm Banner mới</button>
+          <button type="button" class="btn-danger" id="removeSlideBtn">Xóa Banner hiện tại</button>
+        </div>
+      </div>
+
       <div class="form-grid">
         <div>
           <label>Tên trang web</label>
@@ -407,15 +478,15 @@
           <input type="text" id="cfgLogo" maxlength="2" />
         </div>
         <div>
-          <label>Tiêu đề Banner</label>
+          <label>Tiêu đề của Banner đang chọn</label>
           <input type="text" id="cfgBannerTitle" />
         </div>
         <div>
-          <label>Mô tả Banner</label>
+          <label>Mô tả của Banner đang chọn</label>
           <input type="text" id="cfgBannerDesc" />
         </div>
         <div>
-          <label>Layer 1 — Ảnh nền xa full banner (file hoặc link)</label>
+          <label>Layer 1 — Ảnh nền xa (file hoặc link)</label>
           <input type="file" id="cfgLayerBgFile" accept="image/*" />
           <input type="text" id="cfgLayerBgUrl" style="margin-top:8px;" placeholder="Link ảnh nền (https://... hoặc ./images/bg.png)" />
         </div>
@@ -424,13 +495,17 @@
           <input type="file" id="cfgLayerMidFile" accept="image/*" />
           <input type="text" id="cfgLayerMidUrl" style="margin-top:8px;" placeholder="Link ảnh lớp giữa (https://... hoặc ./images/mid.png)" />
         </div>
-        <div class="full">
+        <div>
           <label>Layer 3 — Ảnh nhân vật / chi tiết nổi phía trước (file hoặc link)</label>
           <input type="file" id="cfgLayerFgFile" accept="image/*" />
           <input type="text" id="cfgLayerFgUrl" style="margin-top:8px;" placeholder="Link ảnh nhân vật / chi tiết trước (https://... hoặc ./images/fg.png)" />
         </div>
         <div>
-          <label>Chú thích nhỏ dưới Banner</label>
+          <label>Thời gian chờ trước khi lướt sang Banner khác (giây)</label>
+          <input type="number" id="cfgSlideInterval" min="5" max="120" step="1" placeholder="Mặc định: 15" />
+        </div>
+        <div>
+          <label>Chú thích nhỏ dưới Banner đang chọn</label>
           <input type="text" id="cfgBannerCaption" />
         </div>
         <div>
@@ -452,7 +527,7 @@
         </div>
         <div class="full" style="display:flex; gap:10px; flex-wrap:wrap;">
           <button type="button" class="btn-primary" id="saveSettingsBtn">Lưu cài đặt</button>
-          <button type="button" class="btn-soft" id="clearLayersBtn">Dùng cảnh mặc định</button>
+          <button type="button" class="btn-soft" id="clearLayersBtn">Dùng cảnh mặc định cho Banner này</button>
         </div>
       </div>
     </section>
@@ -492,23 +567,47 @@
     const CONFIG_KEY = "tiem_truyen_config_v5";
     const ADMIN_SESSION_KEY = "tiem_truyen_admin_unlocked";
 
-    const defaultSceneSvg = "data:image/svg+xml;utf8," + encodeURIComponent(`
-      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 500">
-        <defs>
-          <linearGradient id="sky" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stop-color="#090c10"/>
-            <stop offset="55%" stop-color="#172554"/>
-            <stop offset="100%" stop-color="#1e3a8a"/>
-          </linearGradient>
-        </defs>
-        <rect width="1200" height="500" fill="url(#sky)"/>
-        <circle cx="965" cy="120" r="56" fill="#f8fafc" opacity="0.9"/>
-        <circle cx="965" cy="120" r="88" fill="#60a5fa" opacity="0.22"/>
-        <circle cx="620" cy="86" r="3" fill="#ffffff" opacity="0.8"/>
-        <circle cx="760" cy="64" r="2" fill="#ffffff" opacity="0.65"/>
-        <circle cx="845" cy="145" r="2.5" fill="#93c5fd" opacity="0.75"/>
-      </svg>
-    `);
+    function makeDefaultSceneSvg(hueStart, hueMid, hueEnd, moonX) {
+      return "data:image/svg+xml;utf8," + encodeURIComponent(`
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 500">
+          <defs>
+            <linearGradient id="sky" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="${hueStart}"/>
+              <stop offset="55%" stop-color="${hueMid}"/>
+              <stop offset="100%" stop-color="${hueEnd}"/>
+            </linearGradient>
+          </defs>
+          <rect width="1200" height="500" fill="url(#sky)"/>
+          <circle cx="${moonX}" cy="120" r="56" fill="#f8fafc" opacity="0.9"/>
+          <circle cx="${moonX}" cy="120" r="88" fill="#60a5fa" opacity="0.22"/>
+          <circle cx="620" cy="86" r="3" fill="#ffffff" opacity="0.8"/>
+          <circle cx="760" cy="64" r="2" fill="#ffffff" opacity="0.65"/>
+          <circle cx="845" cy="145" r="2.5" fill="#93c5fd" opacity="0.75"/>
+        </svg>
+      `);
+    }
+
+    const defaultSceneSvg = makeDefaultSceneSvg("#090c10", "#172554", "#1e3a8a", 965);
+    const secondSceneSvg = makeDefaultSceneSvg("#090c10", "#0f172a", "#1d4ed8", 830);
+
+    const defaultSlides = [
+      {
+        title: "Góc trưng bày truyện & chương mới",
+        desc: "Khám phá các đầu truyện đã đăng, đọc chương mới nhất và ủng hộ tác giả nếu thấy hay.",
+        caption: "Banner 1 · Lâu lâu tự lướt banner & chuyển động tầng ngắt quãng",
+        layerBg: "",
+        layerMid: "",
+        layerFg: ""
+      },
+      {
+        title: "Tuyển tập chương cập nhật",
+        desc: "Dừng nghỉ êm ái, thỉnh thoảng lướt nhẹ sang cảnh mới để không gian trưng bày luôn có nhịp thở.",
+        caption: "Banner 2 · Chế độ lướt đổi banner ngắt quãng",
+        layerBg: secondSceneSvg,
+        layerMid: "",
+        layerFg: ""
+      }
+    ];
 
     const defaultConfig = {
       siteName: "Tiệm Truyện Nhỏ",
@@ -519,7 +618,9 @@
       layerBg: "",
       layerMid: "",
       layerFg: "",
-      bannerCaption: "Banner full khung có chuyển động tầng ngắt quãng",
+      bannerCaption: "Lâu lâu tự lướt banner & chuyển động tầng ngắt quãng",
+      slideIntervalSec: 15,
+      slides: structuredClone(defaultSlides),
       donateTitle: "Ủng hộ tác giả",
       donateNote: "Quét mã QR để mời ly nước",
       bankInfo: "STK / Momo: Chưa cập nhật",
@@ -546,9 +647,26 @@
     ];
 
     let config = loadJson(CONFIG_KEY, defaultConfig);
+    if (!Array.isArray(config.slides) || !config.slides.length) {
+      config.slides = [
+        {
+          title: config.bannerTitle || defaultSlides[0].title,
+          desc: config.bannerDesc || defaultSlides[0].desc,
+          caption: config.bannerCaption || defaultSlides[0].caption,
+          layerBg: config.layerBg || config.bannerImg || "",
+          layerMid: config.layerMid || "",
+          layerFg: config.layerFg || ""
+        },
+        structuredClone(defaultSlides[1])
+      ];
+    }
+
     let stories = loadJson(STORAGE_KEY, defaultStories);
     let activeGenre = "Tất cả";
     let currentStoryId = null;
+    let currentSlideIdx = 0;
+    let editingSlideIdx = 0;
+    let slideTimerId = null;
 
     function isAdminUnlocked() {
       const params = new URLSearchParams(window.location.search);
@@ -594,23 +712,19 @@
       });
     }
 
-    function renderLayers() {
-      const stage = document.getElementById("layerStage");
-      stage.innerHTML = "";
-
-      const bgSource = config.layerBg || config.bannerImg || "";
+    function renderSlideLayersInto(slideContainer, slideData, fallbackSrc) {
       const layers = [
-        { src: bgSource, cls: "layer-bg", alt: "Layer nền" },
-        { src: config.layerMid, cls: "layer-mid", alt: "Layer giữa" },
-        { src: config.layerFg, cls: "layer-fg", alt: "Layer trước" }
+        { src: slideData.layerBg || fallbackSrc, cls: "layer-bg", alt: "Layer nền" },
+        { src: slideData.layerMid, cls: "layer-mid", alt: "Layer giữa" },
+        { src: slideData.layerFg, cls: "layer-fg", alt: "Layer trước" }
       ].filter((item) => Boolean(item.src));
 
       if (!layers.length) {
-        const fallback = document.createElement("img");
-        fallback.src = defaultSceneSvg;
-        fallback.alt = "Ảnh minh họa full banner";
-        fallback.className = "layer-item single-art-img";
-        stage.appendChild(fallback);
+        const img = document.createElement("img");
+        img.src = defaultSceneSvg;
+        img.alt = "Banner mặc định";
+        img.className = "layer-item single-art-img";
+        slideContainer.appendChild(img);
         return;
       }
 
@@ -620,7 +734,109 @@
         img.src = item.src;
         img.alt = item.alt;
         img.className = isSingle ? "layer-item single-art-img" : `layer-item ${item.cls}`;
-        stage.appendChild(img);
+        slideContainer.appendChild(img);
+      });
+    }
+
+    function applySlideTextAndDots(index) {
+      const total = config.slides.length;
+      const safeIdx = ((index % total) + total) % total;
+      const slide = config.slides[safeIdx];
+
+      document.getElementById("bannerTitle").textContent = slide.title || config.bannerTitle;
+      document.getElementById("bannerDesc").textContent = slide.desc || config.bannerDesc;
+      document.getElementById("bannerCaption").textContent = slide.caption || "";
+      document.getElementById("slideCounter").textContent = `${safeIdx + 1} / ${total}`;
+
+      const dotsWrap = document.getElementById("slideDots");
+      dotsWrap.innerHTML = "";
+      config.slides.forEach((_, i) => {
+        const dot = document.createElement("button");
+        dot.type = "button";
+        dot.className = "slide-dot" + (i === safeIdx ? " active" : "");
+        dot.title = `Xem Banner ${i + 1}`;
+        dot.onclick = () => goToSlide(i, true);
+        dotsWrap.appendChild(dot);
+      });
+    }
+
+    function renderSlidesStage() {
+      const stage = document.getElementById("layerStage");
+      stage.innerHTML = "";
+      const total = config.slides.length;
+      currentSlideIdx = ((currentSlideIdx % total) + total) % total;
+
+      config.slides.forEach((slideData, idx) => {
+        const slideEl = document.createElement("div");
+        slideEl.className = "banner-slide" + (idx === currentSlideIdx ? " is-active" : "");
+        const fallbackForFirst = idx === 0 ? (config.bannerImg || "") : "";
+        renderSlideLayersInto(slideEl, slideData, fallbackForFirst);
+        stage.appendChild(slideEl);
+      });
+
+      applySlideTextAndDots(currentSlideIdx);
+      restartSlideTimer();
+    }
+
+    function goToSlide(targetIdx, resetTimer) {
+      const total = config.slides.length;
+      if (total <= 1) return;
+      const nextIdx = ((targetIdx % total) + total) % total;
+      if (nextIdx === currentSlideIdx) return;
+
+      const stage = document.getElementById("layerStage");
+      const slideEls = stage.querySelectorAll(".banner-slide");
+      if (slideEls[currentSlideIdx]) {
+        slideEls[currentSlideIdx].classList.remove("is-active");
+        slideEls[currentSlideIdx].classList.add("is-leaving");
+        setTimeout(() => slideEls[currentSlideIdx]?.classList.remove("is-leaving"), 1150);
+      }
+      if (slideEls[nextIdx]) {
+        slideEls[nextIdx].classList.remove("is-leaving");
+        slideEls[nextIdx].classList.add("is-active");
+      }
+
+      currentSlideIdx = nextIdx;
+      applySlideTextAndDots(currentSlideIdx);
+      if (resetTimer) restartSlideTimer();
+    }
+
+    function restartSlideTimer() {
+      if (slideTimerId) clearInterval(slideTimerId);
+      const seconds = Math.max(5, Number(config.slideIntervalSec) || 15);
+      if (config.slides.length > 1) {
+        slideTimerId = setInterval(() => {
+          goToSlide(currentSlideIdx + 1, false);
+        }, seconds * 1000);
+      }
+    }
+
+    function fillSlideEditorForm(idx) {
+      editingSlideIdx = Math.min(Math.max(0, idx), config.slides.length - 1);
+      const slide = config.slides[editingSlideIdx];
+
+      document.getElementById("cfgBannerTitle").value = slide.title || "";
+      document.getElementById("cfgBannerDesc").value = slide.desc || "";
+      document.getElementById("cfgBannerCaption").value = slide.caption || "";
+      document.getElementById("cfgLayerBgUrl").value = (slide.layerBg || "").startsWith("data:image/svg") ? "" : (slide.layerBg || "");
+      document.getElementById("cfgLayerMidUrl").value = slide.layerMid || "";
+      document.getElementById("cfgLayerFgUrl").value = slide.layerFg || "";
+      document.getElementById("cfgLayerBgFile").value = "";
+      document.getElementById("cfgLayerMidFile").value = "";
+      document.getElementById("cfgLayerFgFile").value = "";
+
+      const listEl = document.getElementById("slideManagerList");
+      listEl.innerHTML = "";
+      config.slides.forEach((s, i) => {
+        const pill = document.createElement("button");
+        pill.type = "button";
+        pill.className = "slide-pill" + (i === editingSlideIdx ? " active" : "");
+        pill.textContent = `Banner ${i + 1}: ${s.title || "Chưa đặt tên"}`;
+        pill.onclick = () => {
+          fillSlideEditorForm(i);
+          goToSlide(i, true);
+        };
+        listEl.appendChild(pill);
       });
     }
 
@@ -628,10 +844,6 @@
       document.title = config.siteName;
       document.getElementById("logoText").textContent = (config.logo || "T").toUpperCase();
       document.getElementById("siteNameText").textContent = config.siteName;
-      document.getElementById("bannerTitle").textContent = config.bannerTitle;
-      document.getElementById("bannerDesc").textContent = config.bannerDesc;
-      renderLayers();
-      document.getElementById("bannerCaption").textContent = config.bannerCaption || "";
       document.getElementById("donateTitle").textContent = config.donateTitle;
       document.getElementById("donateNote").textContent = config.donateNote;
       document.getElementById("bankInfo").textContent = config.bankInfo;
@@ -644,18 +856,16 @@
         qrBox.textContent = "Chưa gắn ảnh QR";
       }
 
+      renderSlidesStage();
+
       document.getElementById("cfgSiteName").value = config.siteName;
       document.getElementById("cfgLogo").value = config.logo;
-      document.getElementById("cfgBannerTitle").value = config.bannerTitle;
-      document.getElementById("cfgBannerDesc").value = config.bannerDesc;
-      document.getElementById("cfgLayerBgUrl").value = (config.layerBg || "").startsWith("data:image/svg") ? "" : (config.layerBg || "");
-      document.getElementById("cfgLayerMidUrl").value = config.layerMid || "";
-      document.getElementById("cfgLayerFgUrl").value = config.layerFg || "";
-      document.getElementById("cfgBannerCaption").value = config.bannerCaption || "";
+      document.getElementById("cfgSlideInterval").value = config.slideIntervalSec || 15;
       document.getElementById("cfgPin").value = config.adminPin || "1234";
       document.getElementById("cfgDonateTitle").value = config.donateTitle;
       document.getElementById("cfgBankInfo").value = config.bankInfo;
       document.getElementById("cfgQrUrl").value = (config.qrSrc || "").startsWith("http") ? config.qrSrc : "";
+      fillSlideEditorForm(editingSlideIdx);
     }
 
     function renderGenres() {
@@ -840,20 +1050,61 @@
       return currentVal;
     }
 
+    document.getElementById("addSlideBtn").addEventListener("click", () => {
+      if (!isAdminUnlocked()) return;
+      const nextNum = config.slides.length + 1;
+      config.slides.push({
+        title: `Banner ${nextNum}`,
+        desc: "Khám phá các đầu truyện đã đăng và chương mới nhất.",
+        caption: `Banner ${nextNum} · Lâu lâu tự lướt banner & chuyển động tầng ngắt quãng`,
+        layerBg: "",
+        layerMid: "",
+        layerFg: ""
+      });
+      editingSlideIdx = config.slides.length - 1;
+      currentSlideIdx = editingSlideIdx;
+      saveData();
+      renderConfig();
+    });
+
+    document.getElementById("removeSlideBtn").addEventListener("click", () => {
+      if (!isAdminUnlocked()) return;
+      if (config.slides.length <= 1) {
+        alert("Cần giữ lại ít nhất 1 banner.");
+        return;
+      }
+      config.slides.splice(editingSlideIdx, 1);
+      editingSlideIdx = Math.max(0, editingSlideIdx - 1);
+      currentSlideIdx = editingSlideIdx;
+      saveData();
+      renderConfig();
+    });
+
     document.getElementById("saveSettingsBtn").addEventListener("click", async () => {
       if (!isAdminUnlocked()) return;
       config.siteName = document.getElementById("cfgSiteName").value.trim() || defaultConfig.siteName;
       config.logo = document.getElementById("cfgLogo").value.trim() || defaultConfig.logo;
-      config.bannerTitle = document.getElementById("cfgBannerTitle").value.trim() || defaultConfig.bannerTitle;
-      config.bannerDesc = document.getElementById("cfgBannerDesc").value.trim() || defaultConfig.bannerDesc;
-      config.bannerCaption = document.getElementById("cfgBannerCaption").value.trim();
+      config.slideIntervalSec = Math.max(5, Number(document.getElementById("cfgSlideInterval").value) || 15);
       config.adminPin = document.getElementById("cfgPin").value.trim() || "1234";
       config.donateTitle = document.getElementById("cfgDonateTitle").value.trim() || defaultConfig.donateTitle;
       config.bankInfo = document.getElementById("cfgBankInfo").value.trim() || defaultConfig.bankInfo;
 
-      config.layerBg = await resolveLayerInput("cfgLayerBgFile", "cfgLayerBgUrl", config.layerBg);
-      config.layerMid = await resolveLayerInput("cfgLayerMidFile", "cfgLayerMidUrl", config.layerMid);
-      config.layerFg = await resolveLayerInput("cfgLayerFgFile", "cfgLayerFgUrl", config.layerFg);
+      const activeSlide = config.slides[editingSlideIdx] || config.slides[0];
+      activeSlide.title = document.getElementById("cfgBannerTitle").value.trim() || defaultConfig.bannerTitle;
+      activeSlide.desc = document.getElementById("cfgBannerDesc").value.trim() || defaultConfig.bannerDesc;
+      activeSlide.caption = document.getElementById("cfgBannerCaption").value.trim();
+      activeSlide.layerBg = await resolveLayerInput("cfgLayerBgFile", "cfgLayerBgUrl", activeSlide.layerBg);
+      activeSlide.layerMid = await resolveLayerInput("cfgLayerMidFile", "cfgLayerMidUrl", activeSlide.layerMid);
+      activeSlide.layerFg = await resolveLayerInput("cfgLayerFgFile", "cfgLayerFgUrl", activeSlide.layerFg);
+
+      if (editingSlideIdx === 0) {
+        config.bannerTitle = activeSlide.title;
+        config.bannerDesc = activeSlide.desc;
+        config.bannerCaption = activeSlide.caption;
+        config.layerBg = activeSlide.layerBg;
+        config.layerMid = activeSlide.layerMid;
+        config.layerFg = activeSlide.layerFg;
+      }
 
       const qrUrl = document.getElementById("cfgQrUrl").value.trim();
       const qrFile = document.getElementById("cfgQrFile").files[0];
@@ -863,21 +1114,28 @@
         config.qrSrc = qrUrl;
       }
 
+      currentSlideIdx = editingSlideIdx;
       saveData();
       renderConfig();
       showPanel(null);
-      alert("Đã cập nhật cài đặt!");
+      alert("Đã cập nhật cài đặt và danh sách Banner!");
     });
 
     document.getElementById("clearLayersBtn").addEventListener("click", () => {
       if (!isAdminUnlocked()) return;
-      config.layerBg = "";
-      config.layerMid = "";
-      config.layerFg = "";
-      config.bannerImg = "";
+      const activeSlide = config.slides[editingSlideIdx] || config.slides[0];
+      activeSlide.layerBg = "";
+      activeSlide.layerMid = "";
+      activeSlide.layerFg = "";
+      if (editingSlideIdx === 0) {
+        config.layerBg = "";
+        config.layerMid = "";
+        config.layerFg = "";
+        config.bannerImg = "";
+      }
       saveData();
       renderConfig();
-      alert("Đã khôi phục cảnh layer mặc định!");
+      alert("Đã khôi phục cảnh mặc định cho Banner này!");
     });
 
     document.getElementById("deleteStoryBtn").addEventListener("click", () => {
@@ -925,7 +1183,10 @@
     document.getElementById("btnToggleUpload").onclick = () => showPanel("uploadPanel");
     document.getElementById("bannerUploadBtn").onclick = () => showPanel("uploadPanel");
     document.getElementById("closeUploadBtn").onclick = () => showPanel(null);
-    document.getElementById("btnToggleSettings").onclick = () => showPanel("settingsPanel");
+    document.getElementById("btnToggleSettings").onclick = () => {
+      fillSlideEditorForm(currentSlideIdx);
+      showPanel("settingsPanel");
+    };
     document.getElementById("stripSettingsBtn").onclick = () => showPanel("settingsPanel");
     document.getElementById("closeSettingsBtn").onclick = () => showPanel(null);
     document.getElementById("backToLibraryBtn").onclick = () => showPanel(null);
