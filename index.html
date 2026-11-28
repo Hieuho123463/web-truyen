@@ -45,6 +45,7 @@
       width: 100%; padding: 10px 12px; border: 1px solid var(--border);
       border-radius: 10px; background: var(--surface-soft); color: var(--text); font-size: 14px;
     }
+    input[type="range"] { padding: 4px 0; background: transparent; border: none; accent-color: var(--accent-bright); }
     input::placeholder, textarea::placeholder { color: #64748b; }
     input:focus, select:focus, textarea:focus {
       outline: none; border-color: var(--accent-bright);
@@ -67,19 +68,19 @@
 
     .container { max-width: 1140px; margin: 0 auto; padding: 24px 20px 60px; }
 
-    /* Banner full khung chuyển động tầng ngắt quãng + lướt đổi banner */
+    /* Full banner sạch, không đè chữ mặc định */
     .banner {
       position: relative;
       overflow: hidden;
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 22px;
-      padding: 28px;
-      min-height: 340px;
+      min-height: 380px;
+      aspect-ratio: 16 / 6.2;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      gap: 24px;
+      padding: 16px 20px;
       margin-bottom: 24px;
     }
 
@@ -95,7 +96,7 @@
       position: absolute;
       inset: 0;
       opacity: 0;
-      transform: translateX(6%) scale(1.02);
+      transform: translateX(5%) scale(1.015);
       transition: transform 1.1s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.85s ease;
       will-change: transform, opacity;
     }
@@ -106,71 +107,65 @@
     }
     .banner-slide.is-leaving {
       opacity: 0;
-      transform: translateX(-6%) scale(1.01);
+      transform: translateX(-5%) scale(1.01);
       z-index: 0;
     }
 
-    .banner-scrim {
+    .banner-layer-box {
       position: absolute;
-      inset: 0;
-      z-index: 2;
-      pointer-events: none;
-      background:
-        linear-gradient(90deg, rgba(9, 12, 16, 0.86) 0%, rgba(9, 12, 16, 0.56) 52%, rgba(9, 12, 16, 0.35) 100%),
-        linear-gradient(to top, rgba(9, 12, 16, 0.85) 0%, rgba(9, 12, 16, 0.12) 45%, rgba(9, 12, 16, 0.45) 100%);
-    }
-
-    .layer-item {
-      position: absolute;
-      inset: -5%;
-      width: 110%;
-      height: 110%;
-      object-fit: cover;
+      left: var(--x, 50%);
+      top: var(--y, 50%);
+      width: var(--w, 100%);
+      height: var(--h, 100%);
+      transform: translate(-50%, -50%) scale(var(--s, 1));
+      display: flex;
+      align-items: center;
+      justify-content: center;
       pointer-events: none;
       will-change: transform;
     }
+    .banner-layer-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: var(--fit, cover);
+      display: block;
+    }
 
-    .layer-bg { z-index: 0; animation: fullBgCycle 24s ease-in-out infinite; }
-    .layer-mid { z-index: 1; animation: fullMidCycle 24s ease-in-out infinite; }
-    .layer-fg { z-index: 1; animation: fullFgCycle 24s ease-in-out infinite; }
-    .single-art-img { z-index: 0; animation: fullSingleCycle 24s ease-in-out infinite; }
+    /* Chuyển động tầng ngắt quãng */
+    .motion-bg .banner-layer-box { animation: motionBg 24s ease-in-out infinite; }
+    .motion-text .banner-layer-box { animation: motionText 24s ease-in-out infinite; }
+    .motion-char .banner-layer-box { animation: motionChar 24s ease-in-out infinite; }
 
-    @keyframes fullBgCycle {
-      0%, 24% { transform: translate(0px, 0px) scale(1); }
-      31% { transform: translate(-6px, -2px) scale(1.012); }
-      38%, 66% { transform: translate(0px, 0px) scale(1); }
-      78% { transform: translate(-18px, -7px) scale(1.035); }
-      90% { transform: translate(7px, 3px) scale(1.012); }
-      100% { transform: translate(0px, 0px) scale(1); }
+    @keyframes motionBg {
+      0%, 24% { transform: translate(-50%, -50%) scale(var(--s, 1)); }
+      31% { transform: translate(calc(-50% - 6px), calc(-50% - 2px)) scale(calc(var(--s, 1) * 1.012)); }
+      38%, 66% { transform: translate(-50%, -50%) scale(var(--s, 1)); }
+      78% { transform: translate(calc(-50% - 14px), calc(-50% - 5px)) scale(calc(var(--s, 1) * 1.03)); }
+      90% { transform: translate(calc(-50% + 5px), calc(-50% + 2px)) scale(calc(var(--s, 1) * 1.01)); }
+      100% { transform: translate(-50%, -50%) scale(var(--s, 1)); }
     }
-    @keyframes fullMidCycle {
-      0%, 24% { transform: translate(0px, 0px) scale(1); }
-      31% { transform: translate(7px, -3px) scale(1.012); }
-      38%, 66% { transform: translate(0px, 0px) scale(1); }
-      78% { transform: translate(14px, -9px) scale(1.03); }
-      90% { transform: translate(-6px, 4px) scale(1.01); }
-      100% { transform: translate(0px, 0px) scale(1); }
+
+    @keyframes motionText {
+      0%, 24% { transform: translate(-50%, -50%) scale(var(--s, 1)); }
+      31% { transform: translate(calc(-50% + 5px), calc(-50% - 2px)) scale(calc(var(--s, 1) * 1.01)); }
+      38%, 66% { transform: translate(-50%, -50%) scale(var(--s, 1)); }
+      78% { transform: translate(calc(-50% + 10px), calc(-50% - 6px)) scale(calc(var(--s, 1) * 1.02)); }
+      90% { transform: translate(calc(-50% - 4px), calc(-50% + 3px)) scale(calc(var(--s, 1) * 1.008)); }
+      100% { transform: translate(-50%, -50%) scale(var(--s, 1)); }
     }
-    @keyframes fullFgCycle {
-      0%, 24% { transform: translate(0px, 0px) rotate(0deg); }
-      31% { transform: translate(5px, -6px) rotate(0.6deg); }
-      38%, 66% { transform: translate(0px, 0px) rotate(0deg); }
-      78% { transform: translate(20px, -14px) rotate(1.4deg); }
-      90% { transform: translate(-8px, 6px) rotate(-0.7deg); }
-      100% { transform: translate(0px, 0px) rotate(0deg); }
-    }
-    @keyframes fullSingleCycle {
-      0%, 24% { transform: translate(0px, 0px) scale(1); }
-      31% { transform: translate(-5px, -3px) scale(1.014); }
-      38%, 66% { transform: translate(0px, 0px) scale(1); }
-      78% { transform: translate(14px, -8px) scale(1.04); }
-      90% { transform: translate(-6px, 4px) scale(1.012); }
-      100% { transform: translate(0px, 0px) scale(1); }
+
+    @keyframes motionChar {
+      0%, 24% { transform: translate(-50%, -50%) scale(var(--s, 1)); }
+      31% { transform: translate(calc(-50% + 4px), calc(-50% - 6px)) scale(calc(var(--s, 1) * 1.012)); }
+      38%, 66% { transform: translate(-50%, -50%) scale(var(--s, 1)); }
+      78% { transform: translate(calc(-50% + 14px), calc(-50% - 11px)) scale(calc(var(--s, 1) * 1.03)); }
+      90% { transform: translate(calc(-50% - 6px), calc(-50% + 4px)) scale(calc(var(--s, 1) * 1.01)); }
+      100% { transform: translate(-50%, -50%) scale(var(--s, 1)); }
     }
 
     .banner-top-row {
       position: relative;
-      z-index: 3;
+      z-index: 10;
       display: flex;
       flex-wrap: wrap;
       gap: 10px;
@@ -179,6 +174,7 @@
     }
 
     .banner-top-bar {
+      margin-left: auto;
       display: flex;
       flex-wrap: wrap;
       gap: 6px;
@@ -202,47 +198,45 @@
       color: #ffffff;
     }
 
-    .banner-main {
+    .banner-admin-actions {
       position: relative;
-      z-index: 3;
-      max-width: 640px;
+      z-index: 10;
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
       margin-top: auto;
     }
-    .banner h1 { font-size: 32px; line-height: 1.22; margin-bottom: 10px; color: #ffffff; }
-    .banner p { color: var(--muted); margin-bottom: 18px; font-size: 15px; }
-    .banner-badge {
-      display: inline-block; background: var(--tag-bg); color: var(--tag-text);
-      padding: 4px 12px; border-radius: 999px; font-size: 12px; font-weight: 700;
-      border: 1px solid rgba(59, 130, 246, 0.4);
-    }
 
-    .banner-footer-note {
+    .banner-bottom-bar {
       position: relative;
-      z-index: 3;
-      font-size: 12px;
-      color: #cbd5e1;
+      z-index: 10;
       display: flex;
-      flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
       gap: 12px;
+      margin-top: 8px;
     }
 
     .slide-dots {
       display: inline-flex;
       gap: 6px;
       align-items: center;
+      background: rgba(9, 12, 16, 0.65);
+      backdrop-filter: blur(6px);
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.22);
     }
     .slide-dot {
       padding: 0;
-      width: 22px;
-      height: 8px;
+      width: 20px;
+      height: 7px;
       border-radius: 999px;
-      background: rgba(248, 250, 252, 0.28);
+      background: rgba(248, 250, 252, 0.32);
       border: none;
     }
     .slide-dot.active {
-      width: 34px;
+      width: 32px;
       background: var(--accent-bright);
     }
 
@@ -265,6 +259,39 @@
       color: #ffffff;
       border-color: var(--accent-bright);
     }
+
+    .layer-box-card {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+    }
+    .layer-box-card h3 {
+      font-size: 14px;
+      color: #ffffff;
+      margin-bottom: 10px;
+    }
+    .pos-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .preset-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .preset-btn {
+      padding: 4px 10px;
+      font-size: 11px;
+      border-radius: 8px;
+      background: var(--surface);
+      color: var(--muted);
+      border: 1px solid var(--border);
+    }
+    .preset-btn:hover { color: #ffffff; border-color: var(--accent-bright); }
 
     .donate-strip {
       background: var(--surface); border: 1px solid var(--border); border-radius: 18px;
@@ -331,9 +358,8 @@
     .ghost-link:hover { color: #ffffff; }
 
     @media (max-width: 820px) {
-      .banner { padding: 20px; min-height: 300px; }
-      .banner h1 { font-size: 25px; }
-      .form-grid { grid-template-columns: 1fr; }
+      .banner { aspect-ratio: auto; min-height: 260px; padding: 14px; }
+      .form-grid, .pos-grid { grid-template-columns: 1fr; }
       .search-box { width: 100%; }
     }
   </style>
@@ -358,10 +384,8 @@
   <div class="container">
     <section class="banner" id="bannerSection">
       <div class="banner-full-stage" id="layerStage"></div>
-      <div class="banner-scrim"></div>
 
       <div class="banner-top-row">
-        <span class="banner-badge">PHÒNG TRƯNG BÀY CÁ NHÂN</span>
         <div class="banner-top-bar" id="bannerTopBar">
           <button type="button" class="banner-chip" id="chipGenres">Thể loại</button>
           <button type="button" class="banner-chip" id="chipLibrary">Truyện</button>
@@ -369,21 +393,13 @@
         </div>
       </div>
 
-      <div class="banner-main">
-        <h1 id="bannerTitle">Góc trưng bày truyện & chương mới</h1>
-        <p id="bannerDesc">Khám phá các đầu truyện đã đăng, đọc chương mới nhất và ủng hộ tác giả nếu thấy hay.</p>
-        <div style="display:flex; gap:10px; flex-wrap:wrap;">
-          <button class="btn-primary admin-only" id="bannerUploadBtn">Đăng truyện mới</button>
-          <button class="btn-soft admin-only" id="btnToggleSettings">Sửa Banner, Layer & QR</button>
-        </div>
+      <div class="banner-admin-actions">
+        <button class="btn-primary admin-only" id="bannerUploadBtn">Đăng truyện mới</button>
+        <button class="btn-soft admin-only" id="btnToggleSettings">Sửa 3 Layer & Banner</button>
       </div>
 
-      <div class="banner-footer-note">
-        <span id="bannerCaption">Lâu lâu tự lướt banner & chuyển động tầng ngắt quãng</span>
-        <div style="display:flex; align-items:center; gap:10px;">
-          <div class="slide-dots" id="slideDots"></div>
-          <span id="slideCounter">1 / 1</span>
-        </div>
+      <div class="banner-bottom-bar">
+        <div class="slide-dots" id="slideDots"></div>
       </div>
     </section>
 
@@ -455,7 +471,7 @@
 
     <section class="panel admin-block admin-only" id="settingsPanel">
       <div class="section-head">
-        <h2>Tùy chỉnh tên web, Các Banner trượt, Layer ảnh, QR & Mã PIN</h2>
+        <h2>Tùy chỉnh Full Banner 3 Layer (Background — Chữ — Nhân vật)</h2>
         <button class="btn-soft" id="closeSettingsBtn">Đóng</button>
       </div>
 
@@ -469,6 +485,111 @@
       </div>
 
       <div class="form-grid">
+        <div class="layer-box-card full">
+          <h3>Layer 1 — Ảnh Background full khung</h3>
+          <div class="form-grid" style="margin-top:0;">
+            <div>
+              <label>File ảnh Background</label>
+              <input type="file" id="cfgBgFile" accept="image/*" />
+            </div>
+            <div>
+              <label>Hoặc link ảnh Background</label>
+              <input type="text" id="cfgBgUrl" placeholder="https://... hoặc ./bg.png" />
+            </div>
+          </div>
+        </div>
+
+        <div class="layer-box-card full">
+          <h3>Layer 2 — Layer Chữ (đặt giữa, trên, dưới, trái, phải như Canva)</h3>
+          <div class="form-grid" style="margin-top:0;">
+            <div>
+              <label>File ảnh Chữ (PNG nền trong suốt)</label>
+              <input type="file" id="cfgTextFile" accept="image/*" />
+            </div>
+            <div>
+              <label>Hoặc link ảnh Chữ</label>
+              <input type="text" id="cfgTextUrl" placeholder="https://... hoặc ./text.png" />
+            </div>
+            <div>
+              <label>Thứ tự lớp Chữ so với Nhân vật</label>
+              <select id="cfgTextOrder">
+                <option value="behind">Nằm sau Nhân vật (kiểu poster)</option>
+                <option value="front">Nằm trước Nhân vật</option>
+              </select>
+            </div>
+            <div>
+              <label>Canh nhanh vị trí Chữ</label>
+              <div class="preset-row" style="margin-top:0;">
+                <button type="button" class="preset-btn" data-target="text" data-x="50" data-y="50">Giữa</button>
+                <button type="button" class="preset-btn" data-target="text" data-x="50" data-y="22">Trên</button>
+                <button type="button" class="preset-btn" data-target="text" data-x="50" data-y="78">Dưới</button>
+                <button type="button" class="preset-btn" data-target="text" data-x="25" data-y="50">Trái</button>
+                <button type="button" class="preset-btn" data-target="text" data-x="75" data-y="50">Phải</button>
+              </div>
+            </div>
+          </div>
+          <div class="pos-grid">
+            <div>
+              <label>Ngang X (%): <span id="valTextX">50</span>%</label>
+              <input type="range" id="cfgTextX" min="0" max="100" step="1" />
+            </div>
+            <div>
+              <label>Dọc Y (%): <span id="valTextY">50</span>%</label>
+              <input type="range" id="cfgTextY" min="0" max="100" step="1" />
+            </div>
+            <div>
+              <label>Kích thước (%): <span id="valTextScale">100</span>%</label>
+              <input type="range" id="cfgTextScale" min="25" max="180" step="1" />
+            </div>
+          </div>
+        </div>
+
+        <div class="layer-box-card full">
+          <h3>Layer 3 — Layer Nhân vật (tự do đặt trái / phải / trên / dưới / giữa)</h3>
+          <div class="form-grid" style="margin-top:0;">
+            <div>
+              <label>File ảnh Nhân vật (PNG nền trong suốt)</label>
+              <input type="file" id="cfgCharFile" accept="image/*" />
+            </div>
+            <div>
+              <label>Hoặc link ảnh Nhân vật</label>
+              <input type="text" id="cfgCharUrl" placeholder="https://... hoặc ./char.png" />
+            </div>
+            <div class="full">
+              <label>Canh nhanh vị trí Nhân vật</label>
+              <div class="preset-row" style="margin-top:0;">
+                <button type="button" class="preset-btn" data-target="char" data-x="50" data-y="55">Giữa</button>
+                <button type="button" class="preset-btn" data-target="char" data-x="26" data-y="55">Trái</button>
+                <button type="button" class="preset-btn" data-target="char" data-x="74" data-y="55">Phải</button>
+                <button type="button" class="preset-btn" data-target="char" data-x="50" data-y="35">Trên</button>
+                <button type="button" class="preset-btn" data-target="char" data-x="50" data-y="72">Dưới</button>
+              </div>
+            </div>
+          </div>
+          <div class="pos-grid">
+            <div>
+              <label>Ngang X (%): <span id="valCharX">55</span>%</label>
+              <input type="range" id="cfgCharX" min="0" max="100" step="1" />
+            </div>
+            <div>
+              <label>Dọc Y (%): <span id="valCharY">55</span>%</label>
+              <input type="range" id="cfgCharY" min="0" max="100" step="1" />
+            </div>
+            <div>
+              <label>Kích thước (%): <span id="valCharScale">100</span>%</label>
+              <input type="range" id="cfgCharScale" min="25" max="180" step="1" />
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <label>Thời gian chờ trước khi lướt sang Banner khác (giây)</label>
+          <input type="number" id="cfgSlideInterval" min="5" max="120" step="1" placeholder="Mặc định: 15" />
+        </div>
+        <div>
+          <label>Mã PIN mở khóa khu đăng truyện</label>
+          <input type="text" id="cfgPin" placeholder="Mặc định: 1234" />
+        </div>
         <div>
           <label>Tên trang web</label>
           <input type="text" id="cfgSiteName" />
@@ -476,41 +597,6 @@
         <div>
           <label>Ký tự Logo (1–2 chữ)</label>
           <input type="text" id="cfgLogo" maxlength="2" />
-        </div>
-        <div>
-          <label>Tiêu đề của Banner đang chọn</label>
-          <input type="text" id="cfgBannerTitle" />
-        </div>
-        <div>
-          <label>Mô tả của Banner đang chọn</label>
-          <input type="text" id="cfgBannerDesc" />
-        </div>
-        <div>
-          <label>Layer 1 — Ảnh nền xa (file hoặc link)</label>
-          <input type="file" id="cfgLayerBgFile" accept="image/*" />
-          <input type="text" id="cfgLayerBgUrl" style="margin-top:8px;" placeholder="Link ảnh nền (https://... hoặc ./images/bg.png)" />
-        </div>
-        <div>
-          <label>Layer 2 — Ảnh lớp giữa / mây / bối cảnh (file hoặc link)</label>
-          <input type="file" id="cfgLayerMidFile" accept="image/*" />
-          <input type="text" id="cfgLayerMidUrl" style="margin-top:8px;" placeholder="Link ảnh lớp giữa (https://... hoặc ./images/mid.png)" />
-        </div>
-        <div>
-          <label>Layer 3 — Ảnh nhân vật / chi tiết nổi phía trước (file hoặc link)</label>
-          <input type="file" id="cfgLayerFgFile" accept="image/*" />
-          <input type="text" id="cfgLayerFgUrl" style="margin-top:8px;" placeholder="Link ảnh nhân vật / chi tiết trước (https://... hoặc ./images/fg.png)" />
-        </div>
-        <div>
-          <label>Thời gian chờ trước khi lướt sang Banner khác (giây)</label>
-          <input type="number" id="cfgSlideInterval" min="5" max="120" step="1" placeholder="Mặc định: 15" />
-        </div>
-        <div>
-          <label>Chú thích nhỏ dưới Banner đang chọn</label>
-          <input type="text" id="cfgBannerCaption" />
-        </div>
-        <div>
-          <label>Mã PIN mở khóa khu đăng truyện</label>
-          <input type="text" id="cfgPin" placeholder="Mặc định: 1234" />
         </div>
         <div>
           <label>Tiêu đề khung Donate</label>
@@ -527,7 +613,7 @@
         </div>
         <div class="full" style="display:flex; gap:10px; flex-wrap:wrap;">
           <button type="button" class="btn-primary" id="saveSettingsBtn">Lưu cài đặt</button>
-          <button type="button" class="btn-soft" id="clearLayersBtn">Dùng cảnh mặc định cho Banner này</button>
+          <button type="button" class="btn-soft" id="clearLayersBtn">Xóa ảnh của Banner này</button>
         </div>
       </div>
     </section>
@@ -567,60 +653,45 @@
     const CONFIG_KEY = "tiem_truyen_config_v5";
     const ADMIN_SESSION_KEY = "tiem_truyen_admin_unlocked";
 
-    function makeDefaultSceneSvg(hueStart, hueMid, hueEnd, moonX) {
+    function makeDefaultBgSvg(hueStart, hueMid, hueEnd) {
       return "data:image/svg+xml;utf8," + encodeURIComponent(`
-        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 500">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 540">
           <defs>
-            <linearGradient id="sky" x1="0" y1="0" x2="1" y2="1">
+            <linearGradient id="bgGrad" x1="0" y1="0" x2="1" y2="1">
               <stop offset="0%" stop-color="${hueStart}"/>
               <stop offset="55%" stop-color="${hueMid}"/>
               <stop offset="100%" stop-color="${hueEnd}"/>
             </linearGradient>
           </defs>
-          <rect width="1200" height="500" fill="url(#sky)"/>
-          <circle cx="${moonX}" cy="120" r="56" fill="#f8fafc" opacity="0.9"/>
-          <circle cx="${moonX}" cy="120" r="88" fill="#60a5fa" opacity="0.22"/>
-          <circle cx="620" cy="86" r="3" fill="#ffffff" opacity="0.8"/>
-          <circle cx="760" cy="64" r="2" fill="#ffffff" opacity="0.65"/>
-          <circle cx="845" cy="145" r="2.5" fill="#93c5fd" opacity="0.75"/>
+          <rect width="1400" height="540" fill="url(#bgGrad)"/>
         </svg>
       `);
     }
 
-    const defaultSceneSvg = makeDefaultSceneSvg("#090c10", "#172554", "#1e3a8a", 965);
-    const secondSceneSvg = makeDefaultSceneSvg("#090c10", "#0f172a", "#1d4ed8", 830);
+    const defaultBgA = makeDefaultBgSvg("#090c10", "#172554", "#1e3a8a");
+    const defaultBgB = makeDefaultBgSvg("#090c10", "#0f172a", "#1d4ed8");
 
-    const defaultSlides = [
-      {
-        title: "Góc trưng bày truyện & chương mới",
-        desc: "Khám phá các đầu truyện đã đăng, đọc chương mới nhất và ủng hộ tác giả nếu thấy hay.",
-        caption: "Banner 1 · Lâu lâu tự lướt banner & chuyển động tầng ngắt quãng",
-        layerBg: "",
-        layerMid: "",
-        layerFg: ""
-      },
-      {
-        title: "Tuyển tập chương cập nhật",
-        desc: "Dừng nghỉ êm ái, thỉnh thoảng lướt nhẹ sang cảnh mới để không gian trưng bày luôn có nhịp thở.",
-        caption: "Banner 2 · Chế độ lướt đổi banner ngắt quãng",
-        layerBg: secondSceneSvg,
-        layerMid: "",
-        layerFg: ""
-      }
-    ];
+    function createEmptySlide(num, bgSrc = "") {
+      return {
+        name: `Banner ${num}`,
+        bgSrc,
+        textSrc: "",
+        textX: 50,
+        textY: 50,
+        textScale: 100,
+        textOrder: "behind",
+        charSrc: "",
+        charX: 60,
+        charY: 55,
+        charScale: 100
+      };
+    }
 
     const defaultConfig = {
       siteName: "Tiệm Truyện Nhỏ",
       logo: "T",
-      bannerTitle: "Góc trưng bày truyện & chương mới",
-      bannerDesc: "Khám phá các đầu truyện đã đăng, đọc chương mới nhất và ủng hộ tác giả nếu thấy hay.",
-      bannerImg: "",
-      layerBg: "",
-      layerMid: "",
-      layerFg: "",
-      bannerCaption: "Lâu lâu tự lướt banner & chuyển động tầng ngắt quãng",
       slideIntervalSec: 15,
-      slides: structuredClone(defaultSlides),
+      slides: [createEmptySlide(1, ""), createEmptySlide(2, defaultBgB)],
       donateTitle: "Ủng hộ tác giả",
       donateNote: "Quét mã QR để mời ly nước",
       bankInfo: "STK / Momo: Chưa cập nhật",
@@ -646,20 +717,29 @@
       }
     ];
 
+    function normalizeSlide(raw, index) {
+      const base = createEmptySlide(index + 1, index === 1 ? defaultBgB : "");
+      return {
+        ...base,
+        ...raw,
+        bgSrc: raw?.bgSrc || (index === 0 ? (raw?.layerBg || "") : ""),
+        textSrc: raw?.textSrc || (index === 0 ? (raw?.layerMid || "") : ""),
+        charSrc: raw?.charSrc || (index === 0 ? (raw?.layerFg || "") : ""),
+        textX: Number.isFinite(Number(raw?.textX)) ? Number(raw.textX) : 50,
+        textY: Number.isFinite(Number(raw?.textY)) ? Number(raw.textY) : 50,
+        textScale: Number.isFinite(Number(raw?.textScale)) ? Number(raw.textScale) : 100,
+        textOrder: raw?.textOrder === "front" ? "front" : "behind",
+        charX: Number.isFinite(Number(raw?.charX)) ? Number(raw.charX) : 60,
+        charY: Number.isFinite(Number(raw?.charY)) ? Number(raw.charY) : 55,
+        charScale: Number.isFinite(Number(raw?.charScale)) ? Number(raw.charScale) : 100
+      };
+    }
+
     let config = loadJson(CONFIG_KEY, defaultConfig);
     if (!Array.isArray(config.slides) || !config.slides.length) {
-      config.slides = [
-        {
-          title: config.bannerTitle || defaultSlides[0].title,
-          desc: config.bannerDesc || defaultSlides[0].desc,
-          caption: config.bannerCaption || defaultSlides[0].caption,
-          layerBg: config.layerBg || config.bannerImg || "",
-          layerMid: config.layerMid || "",
-          layerFg: config.layerFg || ""
-        },
-        structuredClone(defaultSlides[1])
-      ];
+      config.slides = [createEmptySlide(1, ""), createEmptySlide(2, defaultBgB)];
     }
+    config.slides = config.slides.map((s, i) => normalizeSlide(s, i));
 
     let stories = loadJson(STORAGE_KEY, defaultStories);
     let activeGenre = "Tất cả";
@@ -712,49 +792,97 @@
       });
     }
 
-    function renderSlideLayersInto(slideContainer, slideData, fallbackSrc) {
-      const layers = [
-        { src: slideData.layerBg || fallbackSrc, cls: "layer-bg", alt: "Layer nền" },
-        { src: slideData.layerMid, cls: "layer-mid", alt: "Layer giữa" },
-        { src: slideData.layerFg, cls: "layer-fg", alt: "Layer trước" }
-      ].filter((item) => Boolean(item.src));
+    function buildSlideVisual(slideEl, slideData, idx) {
+      // Layer 1: Background full khung
+      const bgWrap = document.createElement("div");
+      bgWrap.className = "motion-bg";
+      bgWrap.style.position = "absolute";
+      bgWrap.style.inset = "0";
+      bgWrap.style.zIndex = "1";
 
-      if (!layers.length) {
-        const img = document.createElement("img");
-        img.src = defaultSceneSvg;
-        img.alt = "Banner mặc định";
-        img.className = "layer-item single-art-img";
-        slideContainer.appendChild(img);
-        return;
+      const bgBox = document.createElement("div");
+      bgBox.className = "banner-layer-box";
+      bgBox.style.setProperty("--x", "50%");
+      bgBox.style.setProperty("--y", "50%");
+      bgBox.style.setProperty("--w", "100%");
+      bgBox.style.setProperty("--h", "100%");
+      bgBox.style.setProperty("--s", "1");
+      bgBox.style.setProperty("--fit", "cover");
+
+      const bgImg = document.createElement("img");
+      bgImg.src = slideData.bgSrc || (idx === 1 ? defaultBgB : defaultBgA);
+      bgImg.alt = "Layer Background";
+      bgBox.appendChild(bgImg);
+      bgWrap.appendChild(bgBox);
+      slideEl.appendChild(bgWrap);
+
+      const textFront = slideData.textOrder === "front";
+
+      // Layer 2: Chữ (có thể ở sau hoặc trước nhân vật, tự do canh vị trí)
+      if (slideData.textSrc) {
+        const textWrap = document.createElement("div");
+        textWrap.className = "motion-text";
+        textWrap.style.position = "absolute";
+        textWrap.style.inset = "0";
+        textWrap.style.zIndex = textFront ? "4" : "2";
+
+        const textBox = document.createElement("div");
+        textBox.className = "banner-layer-box";
+        textBox.style.setProperty("--x", `${slideData.textX}%`);
+        textBox.style.setProperty("--y", `${slideData.textY}%`);
+        textBox.style.setProperty("--w", "auto");
+        textBox.style.setProperty("--h", "auto");
+        textBox.style.setProperty("--s", String((slideData.textScale || 100) / 100));
+        textBox.style.setProperty("--fit", "contain");
+
+        const textImg = document.createElement("img");
+        textImg.src = slideData.textSrc;
+        textImg.alt = "Layer Chữ";
+        textImg.style.maxWidth = "78vw";
+        textImg.style.maxHeight = "78%";
+        textBox.appendChild(textImg);
+        textWrap.appendChild(textBox);
+        slideEl.appendChild(textWrap);
       }
 
-      const isSingle = layers.length === 1;
-      layers.forEach((item) => {
-        const img = document.createElement("img");
-        img.src = item.src;
-        img.alt = item.alt;
-        img.className = isSingle ? "layer-item single-art-img" : `layer-item ${item.cls}`;
-        slideContainer.appendChild(img);
-      });
+      // Layer 3: Nhân vật (tự do canh vị trí trái/phải/trên/dưới/giữa)
+      if (slideData.charSrc) {
+        const charWrap = document.createElement("div");
+        charWrap.className = "motion-char";
+        charWrap.style.position = "absolute";
+        charWrap.style.inset = "0";
+        charWrap.style.zIndex = textFront ? "3" : "4";
+
+        const charBox = document.createElement("div");
+        charBox.className = "banner-layer-box";
+        charBox.style.setProperty("--x", `${slideData.charX}%`);
+        charBox.style.setProperty("--y", `${slideData.charY}%`);
+        charBox.style.setProperty("--w", "auto");
+        charBox.style.setProperty("--h", "auto");
+        charBox.style.setProperty("--s", String((slideData.charScale || 100) / 100));
+        charBox.style.setProperty("--fit", "contain");
+
+        const charImg = document.createElement("img");
+        charImg.src = slideData.charSrc;
+        charImg.alt = "Layer Nhân vật";
+        charImg.style.maxWidth = "85vw";
+        charImg.style.maxHeight = "96%";
+        charBox.appendChild(charImg);
+        charWrap.appendChild(charBox);
+        slideEl.appendChild(charWrap);
+      }
     }
 
-    function applySlideTextAndDots(index) {
+    function applyDots(index) {
       const total = config.slides.length;
       const safeIdx = ((index % total) + total) % total;
-      const slide = config.slides[safeIdx];
-
-      document.getElementById("bannerTitle").textContent = slide.title || config.bannerTitle;
-      document.getElementById("bannerDesc").textContent = slide.desc || config.bannerDesc;
-      document.getElementById("bannerCaption").textContent = slide.caption || "";
-      document.getElementById("slideCounter").textContent = `${safeIdx + 1} / ${total}`;
-
       const dotsWrap = document.getElementById("slideDots");
       dotsWrap.innerHTML = "";
       config.slides.forEach((_, i) => {
         const dot = document.createElement("button");
         dot.type = "button";
         dot.className = "slide-dot" + (i === safeIdx ? " active" : "");
-        dot.title = `Xem Banner ${i + 1}`;
+        dot.title = `Banner ${i + 1}`;
         dot.onclick = () => goToSlide(i, true);
         dotsWrap.appendChild(dot);
       });
@@ -769,12 +897,11 @@
       config.slides.forEach((slideData, idx) => {
         const slideEl = document.createElement("div");
         slideEl.className = "banner-slide" + (idx === currentSlideIdx ? " is-active" : "");
-        const fallbackForFirst = idx === 0 ? (config.bannerImg || "") : "";
-        renderSlideLayersInto(slideEl, slideData, fallbackForFirst);
+        buildSlideVisual(slideEl, slideData, idx);
         stage.appendChild(slideEl);
       });
 
-      applySlideTextAndDots(currentSlideIdx);
+      applyDots(currentSlideIdx);
       restartSlideTimer();
     }
 
@@ -797,7 +924,7 @@
       }
 
       currentSlideIdx = nextIdx;
-      applySlideTextAndDots(currentSlideIdx);
+      applyDots(currentSlideIdx);
       if (resetTimer) restartSlideTimer();
     }
 
@@ -811,19 +938,52 @@
       }
     }
 
+    function syncRangeLabels() {
+      document.getElementById("valTextX").textContent = document.getElementById("cfgTextX").value;
+      document.getElementById("valTextY").textContent = document.getElementById("cfgTextY").value;
+      document.getElementById("valTextScale").textContent = document.getElementById("cfgTextScale").value;
+      document.getElementById("valCharX").textContent = document.getElementById("cfgCharX").value;
+      document.getElementById("valCharY").textContent = document.getElementById("cfgCharY").value;
+      document.getElementById("valCharScale").textContent = document.getElementById("cfgCharScale").value;
+    }
+
+    function previewLivePositionsInEditor() {
+      syncRangeLabels();
+      const slide = config.slides[editingSlideIdx];
+      if (!slide) return;
+      slide.textX = Number(document.getElementById("cfgTextX").value);
+      slide.textY = Number(document.getElementById("cfgTextY").value);
+      slide.textScale = Number(document.getElementById("cfgTextScale").value);
+      slide.textOrder = document.getElementById("cfgTextOrder").value;
+      slide.charX = Number(document.getElementById("cfgCharX").value);
+      slide.charY = Number(document.getElementById("cfgCharY").value);
+      slide.charScale = Number(document.getElementById("cfgCharScale").value);
+      currentSlideIdx = editingSlideIdx;
+      renderSlidesStage();
+    }
+
     function fillSlideEditorForm(idx) {
       editingSlideIdx = Math.min(Math.max(0, idx), config.slides.length - 1);
       const slide = config.slides[editingSlideIdx];
 
-      document.getElementById("cfgBannerTitle").value = slide.title || "";
-      document.getElementById("cfgBannerDesc").value = slide.desc || "";
-      document.getElementById("cfgBannerCaption").value = slide.caption || "";
-      document.getElementById("cfgLayerBgUrl").value = (slide.layerBg || "").startsWith("data:image/svg") ? "" : (slide.layerBg || "");
-      document.getElementById("cfgLayerMidUrl").value = slide.layerMid || "";
-      document.getElementById("cfgLayerFgUrl").value = slide.layerFg || "";
-      document.getElementById("cfgLayerBgFile").value = "";
-      document.getElementById("cfgLayerMidFile").value = "";
-      document.getElementById("cfgLayerFgFile").value = "";
+      document.getElementById("cfgBgUrl").value = (slide.bgSrc || "").startsWith("data:image/svg") ? "" : (slide.bgSrc || "");
+      document.getElementById("cfgTextUrl").value = slide.textSrc || "";
+      document.getElementById("cfgCharUrl").value = slide.charSrc || "";
+
+      document.getElementById("cfgTextX").value = slide.textX ?? 50;
+      document.getElementById("cfgTextY").value = slide.textY ?? 50;
+      document.getElementById("cfgTextScale").value = slide.textScale ?? 100;
+      document.getElementById("cfgTextOrder").value = slide.textOrder || "behind";
+
+      document.getElementById("cfgCharX").value = slide.charX ?? 60;
+      document.getElementById("cfgCharY").value = slide.charY ?? 55;
+      document.getElementById("cfgCharScale").value = slide.charScale ?? 100;
+
+      ["cfgBgFile", "cfgTextFile", "cfgCharFile"].forEach((id) => {
+        document.getElementById(id).value = "";
+      });
+
+      syncRangeLabels();
 
       const listEl = document.getElementById("slideManagerList");
       listEl.innerHTML = "";
@@ -831,7 +991,7 @@
         const pill = document.createElement("button");
         pill.type = "button";
         pill.className = "slide-pill" + (i === editingSlideIdx ? " active" : "");
-        pill.textContent = `Banner ${i + 1}: ${s.title || "Chưa đặt tên"}`;
+        pill.textContent = s.name || `Banner ${i + 1}`;
         pill.onclick = () => {
           fillSlideEditorForm(i);
           goToSlide(i, true);
@@ -1050,17 +1210,31 @@
       return currentVal;
     }
 
+    document.querySelectorAll(".preset-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const target = btn.dataset.target;
+        const x = btn.dataset.x;
+        const y = btn.dataset.y;
+        if (target === "text") {
+          document.getElementById("cfgTextX").value = x;
+          document.getElementById("cfgTextY").value = y;
+        } else {
+          document.getElementById("cfgCharX").value = x;
+          document.getElementById("cfgCharY").value = y;
+        }
+        previewLivePositionsInEditor();
+      });
+    });
+
+    ["cfgTextX", "cfgTextY", "cfgTextScale", "cfgTextOrder", "cfgCharX", "cfgCharY", "cfgCharScale"].forEach((id) => {
+      document.getElementById(id).addEventListener("input", previewLivePositionsInEditor);
+      document.getElementById(id).addEventListener("change", previewLivePositionsInEditor);
+    });
+
     document.getElementById("addSlideBtn").addEventListener("click", () => {
       if (!isAdminUnlocked()) return;
       const nextNum = config.slides.length + 1;
-      config.slides.push({
-        title: `Banner ${nextNum}`,
-        desc: "Khám phá các đầu truyện đã đăng và chương mới nhất.",
-        caption: `Banner ${nextNum} · Lâu lâu tự lướt banner & chuyển động tầng ngắt quãng`,
-        layerBg: "",
-        layerMid: "",
-        layerFg: ""
-      });
+      config.slides.push(createEmptySlide(nextNum, nextNum % 2 === 0 ? defaultBgB : defaultBgA));
       editingSlideIdx = config.slides.length - 1;
       currentSlideIdx = editingSlideIdx;
       saveData();
@@ -1090,21 +1264,18 @@
       config.bankInfo = document.getElementById("cfgBankInfo").value.trim() || defaultConfig.bankInfo;
 
       const activeSlide = config.slides[editingSlideIdx] || config.slides[0];
-      activeSlide.title = document.getElementById("cfgBannerTitle").value.trim() || defaultConfig.bannerTitle;
-      activeSlide.desc = document.getElementById("cfgBannerDesc").value.trim() || defaultConfig.bannerDesc;
-      activeSlide.caption = document.getElementById("cfgBannerCaption").value.trim();
-      activeSlide.layerBg = await resolveLayerInput("cfgLayerBgFile", "cfgLayerBgUrl", activeSlide.layerBg);
-      activeSlide.layerMid = await resolveLayerInput("cfgLayerMidFile", "cfgLayerMidUrl", activeSlide.layerMid);
-      activeSlide.layerFg = await resolveLayerInput("cfgLayerFgFile", "cfgLayerFgUrl", activeSlide.layerFg);
+      activeSlide.bgSrc = await resolveLayerInput("cfgBgFile", "cfgBgUrl", activeSlide.bgSrc);
+      activeSlide.textSrc = await resolveLayerInput("cfgTextFile", "cfgTextUrl", activeSlide.textSrc);
+      activeSlide.charSrc = await resolveLayerInput("cfgCharFile", "cfgCharUrl", activeSlide.charSrc);
 
-      if (editingSlideIdx === 0) {
-        config.bannerTitle = activeSlide.title;
-        config.bannerDesc = activeSlide.desc;
-        config.bannerCaption = activeSlide.caption;
-        config.layerBg = activeSlide.layerBg;
-        config.layerMid = activeSlide.layerMid;
-        config.layerFg = activeSlide.layerFg;
-      }
+      activeSlide.textX = Number(document.getElementById("cfgTextX").value);
+      activeSlide.textY = Number(document.getElementById("cfgTextY").value);
+      activeSlide.textScale = Number(document.getElementById("cfgTextScale").value);
+      activeSlide.textOrder = document.getElementById("cfgTextOrder").value;
+
+      activeSlide.charX = Number(document.getElementById("cfgCharX").value);
+      activeSlide.charY = Number(document.getElementById("cfgCharY").value);
+      activeSlide.charScale = Number(document.getElementById("cfgCharScale").value);
 
       const qrUrl = document.getElementById("cfgQrUrl").value.trim();
       const qrFile = document.getElementById("cfgQrFile").files[0];
@@ -1118,24 +1289,18 @@
       saveData();
       renderConfig();
       showPanel(null);
-      alert("Đã cập nhật cài đặt và danh sách Banner!");
+      alert("Đã lưu cài đặt 3 Layer cho Banner!");
     });
 
     document.getElementById("clearLayersBtn").addEventListener("click", () => {
       if (!isAdminUnlocked()) return;
       const activeSlide = config.slides[editingSlideIdx] || config.slides[0];
-      activeSlide.layerBg = "";
-      activeSlide.layerMid = "";
-      activeSlide.layerFg = "";
-      if (editingSlideIdx === 0) {
-        config.layerBg = "";
-        config.layerMid = "";
-        config.layerFg = "";
-        config.bannerImg = "";
-      }
+      activeSlide.bgSrc = editingSlideIdx === 1 ? defaultBgB : "";
+      activeSlide.textSrc = "";
+      activeSlide.charSrc = "";
       saveData();
       renderConfig();
-      alert("Đã khôi phục cảnh mặc định cho Banner này!");
+      alert("Đã xóa ảnh layer của Banner này!");
     });
 
     document.getElementById("deleteStoryBtn").addEventListener("click", () => {
